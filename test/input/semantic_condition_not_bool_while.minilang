@@ -1,0 +1,11 @@
+# Test CONDITION_NOT_BOOL (while statement)
+# Should error: while condition must be bool
+
+func test(): int {
+    var x: int := 5;
+    while (x) {
+        x := x - 1;
+    }
+    return x;
+}
+

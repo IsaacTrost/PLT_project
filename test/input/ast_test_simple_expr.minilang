@@ -1,0 +1,4 @@
+var x: int := 2 + 3 * 4;
+var y: int := -10;
+var z: bool := x > y;
+

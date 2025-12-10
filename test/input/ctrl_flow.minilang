@@ -1,0 +1,6 @@
+func test(x: int, y: int, j: float): int {
+    print(test(1, 2, 3));
+    print(test(true, false, 3.5));
+    print(test(3, 4, true));
+    return true;
+}

@@ -1,0 +1,9 @@
+# Test that bool == bool is valid
+# This should PASS - comparing same types is allowed
+
+func test(): bool {
+    var a: bool := true;
+    var b: bool := false;
+    return a == b;
+}
+

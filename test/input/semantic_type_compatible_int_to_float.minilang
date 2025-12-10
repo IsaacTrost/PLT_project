@@ -1,0 +1,10 @@
+# Test that INT can be assigned to FLOAT
+# This should PASS - INT to FLOAT is compatible
+
+func test(): float {
+    var x: float := 10;
+    var y: int := 5;
+    x := y;
+    return x;
+}
+

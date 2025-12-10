@@ -1,0 +1,8 @@
+# Test that INT can be assigned to BOOL
+# This should PASS - INT to BOOL is compatible
+
+func test(): bool {
+    var flag: bool := 1;
+    return flag;
+}
+

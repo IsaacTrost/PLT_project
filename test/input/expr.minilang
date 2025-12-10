@@ -1,0 +1,28 @@
+func b(x: int): int {
+    while(x >= 0) {
+        x := x - 1;
+        print(x);
+    }
+    if(x != 0) {
+        print(10);
+    }
+    func a(): bool {
+        return true;
+    }
+    return a();
+}
+
+
+func c(k: float) : bool {
+    var j: float := 0;
+    while (j < 16) {
+        print(j);
+        j := j * 2;
+    }
+
+    while (j > 1) {
+        print(j);
+        j := j / 2;
+    }
+    return true;
+}

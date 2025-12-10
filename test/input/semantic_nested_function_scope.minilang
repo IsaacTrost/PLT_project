@@ -1,0 +1,11 @@
+# Test that functions can be declared inside other functions
+# and have access to outer function parameters
+# This should PASS if nested functions are supported
+
+func outer(x: int): int {
+    func inner(y: int): int {
+        return x + y;
+    }
+    return inner(5);
+}
+

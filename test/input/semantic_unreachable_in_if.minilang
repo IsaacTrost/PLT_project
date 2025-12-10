@@ -1,0 +1,11 @@
+# Test UNREACHABLE_CODE inside if statement
+# Should error: code after return in then block is unreachable
+
+func test(x: int): int {
+    if (x > 0) {
+        return 1;
+        print(10);
+    }
+    return 0;
+}
+

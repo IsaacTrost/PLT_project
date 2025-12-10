@@ -1,0 +1,9 @@
+# Test INVALID_BINARY_OPERATION (comparison)
+# Should error: cannot compare bool with numeric
+
+func test(): bool {
+    var x: int := 5;
+    var flag: bool := true;
+    return x < flag;
+}
+

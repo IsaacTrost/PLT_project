@@ -1,0 +1,11 @@
+# Test CONDITION_NOT_BOOL (if statement)
+# Should error: if condition must be bool
+
+func test(): int {
+    var x: int := 5;
+    if (x) {
+        return 1;
+    }
+    return 0;
+}
+

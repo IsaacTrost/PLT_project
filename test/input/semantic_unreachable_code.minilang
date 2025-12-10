@@ -1,0 +1,10 @@
+# Test UNREACHABLE_CODE
+# Should error: code after return is unreachable
+
+func test(): int {
+    var x: int := 5;
+    return x;
+    print(10);
+    var y: int := 10;
+}
+

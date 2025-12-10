@@ -1,0 +1,6 @@
+var a: int := 5 + 3 * 2;
+var b: bool := a == 11;
+var c: bool := 10 >= 5;
+var d: bool := a != b;
+var e: int := a / 2 - 1;
+

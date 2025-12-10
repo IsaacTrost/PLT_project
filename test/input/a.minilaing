@@ -1,0 +1,2 @@
+func f(): int { return 5; }
+var f: int := 10;

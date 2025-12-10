@@ -1,0 +1,10 @@
+func compute(x: int, y: int): int {
+    return x * y + x;
+}
+
+func main(): int {
+    var result: int := compute(5, 3);
+    print(result);
+    return result;
+}
+

@@ -1,0 +1,8 @@
+# Test UNDECLARED_FUNCTION
+# Should error: function unknown is not declared
+
+func test(): int {
+    var x: int := unknown(5);
+    return x;
+}
+

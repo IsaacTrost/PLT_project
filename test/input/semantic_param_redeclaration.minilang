@@ -1,0 +1,8 @@
+# Test REDECLARED_IDENTIFIER with function parameters
+# Should error: cannot declare variable with same name as parameter
+
+func test(x: int): int {
+    var x: int := 10;
+    return x;
+}
+

@@ -1,0 +1,5 @@
+var int_val: int := -42;
+var float_val: float := 3.14;
+var bool_val: bool := true;
+var negative: int := -99;
+

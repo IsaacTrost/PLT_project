@@ -1,0 +1,8 @@
+func add(a: int, b: int): int {
+    return a + b;
+}
+
+func noArgs(): bool {
+    return true;
+}
+

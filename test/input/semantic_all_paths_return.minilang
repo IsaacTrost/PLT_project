@@ -1,0 +1,11 @@
+# Test that all paths return correctly
+# This should PASS - both branches return
+
+func test(x: int): int {
+    if (x > 0) {
+        return 1;
+    } else {
+        return -1;
+    }
+}
+

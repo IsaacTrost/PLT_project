@@ -1,0 +1,10 @@
+# Test INVALID_BINARY_OPERATION (arithmetic)
+# Should error: cannot add bool to int
+
+func test(): int {
+    var x: int := 5;
+    var flag: bool := true;
+    var result: int := x + flag;
+    return result;
+}
+

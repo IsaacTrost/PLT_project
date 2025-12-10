@@ -1,0 +1,9 @@
+# Test INVALID_UNARY_OPERATION
+# Should error: unary minus on BOOL type
+
+func test(): int {
+    var flag: bool := true;
+    var result: bool := -flag;
+    return 0;
+}
+

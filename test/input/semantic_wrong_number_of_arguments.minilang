@@ -1,0 +1,11 @@
+# Test WRONG_NUMBER_OF_ARGUMENTS
+# Should error: add expects 2 arguments, got 1
+
+func add(a: int, b: int): int {
+    return a + b;
+}
+
+func test(): int {
+    return add(5);
+}
+

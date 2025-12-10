@@ -1,0 +1,9 @@
+# Test VAR_ASSIGN_TYPE_MISMATCH
+# Should error: cannot assign float to int variable
+
+func test(): int {
+    var x: int := 5;
+    x := 3.14;
+    return x;
+}
+

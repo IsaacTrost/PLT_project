@@ -1,0 +1,8 @@
+# Test RETURN_TYPE_MISMATCH
+# Should error: function declared to return int but returns float
+
+func test(): int {
+    var x: float := 3.14;
+    return x;
+}
+

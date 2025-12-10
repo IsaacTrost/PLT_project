@@ -1,0 +1,8 @@
+# Test UNDECLARED_IDENTIFIER
+# Should error: variable y is not declared
+
+func test(): int {
+    var x: int := 5;
+    return y;
+}
+

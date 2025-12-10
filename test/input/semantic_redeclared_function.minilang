@@ -1,0 +1,11 @@
+# Test REDECLARED_FUNCTION
+# Should error: function f declared twice in same scope
+
+func f(): int {
+    return 1;
+}
+
+func f(): int {
+    return 2;
+}
+

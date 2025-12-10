@@ -1,0 +1,9 @@
+# Test MISSING_RETURN
+# Should error: not all paths return a value
+
+func test(x: int): int {
+    if (x > 0) {
+        return 1;
+    }
+}
+

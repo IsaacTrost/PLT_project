@@ -1,0 +1,14 @@
+# Test that shadowing in nested scopes is allowed
+# This should PASS - redeclaration in different scope is OK
+
+var x: int := 10;
+
+func test(): int {
+    var x: int := 20;
+    if (x > 15) {
+        var x: int := 30;
+        return x;
+    }
+    return x;
+}
+

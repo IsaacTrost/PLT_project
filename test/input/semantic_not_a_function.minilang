@@ -1,0 +1,8 @@
+# Test NOT_A_FUNCTION
+# Should error: x is a variable, not a function
+
+func test(): int {
+    var x: int := 5;
+    return x(10);
+}
+

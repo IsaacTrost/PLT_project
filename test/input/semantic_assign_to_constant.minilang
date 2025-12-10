@@ -1,0 +1,9 @@
+# Test VAR_ASSIGN_TO_CONSTANT
+# Should error: cannot reassign to let variable
+
+func test(): int {
+    let x: int := 5;
+    x := 10;
+    return x;
+}
+

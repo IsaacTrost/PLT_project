@@ -1,0 +1,10 @@
+# Test INFINITE_LOOP_DETECTED
+# Should error: while(true) creates infinite loop
+
+func test(): int {
+    while (true) {
+        print(1);
+    }
+    return 0;
+}
+

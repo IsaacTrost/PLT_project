@@ -1,0 +1,12 @@
+# Test FUNCTION_USED_AS_VARIABLE
+# Should error: f is a function, cannot be used in assignment lhs
+
+func f(): int {
+    return 5;
+}
+
+func test(): int {
+    f := 10;
+    return 0;
+}
+

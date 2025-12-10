@@ -1,0 +1,12 @@
+# Test INVALID_SIGNATURE
+# Should error: argument types don't match parameter types
+
+func greet(name: int, age: int): int {
+    return age;
+}
+
+func test(): int {
+    var x: float := 3.14;
+    return greet(true, x);
+}
+

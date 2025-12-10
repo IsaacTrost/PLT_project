@@ -1,0 +1,17 @@
+func outer(n: int): bool {
+    var x: int := 10;
+    
+    if (n > 5) {
+        var y: int := 20;
+        
+        while (y > 0) {
+            let z: bool := true;
+            y := y - 1;
+        }
+    } else {
+        print(n);
+    }
+    
+    return true;
+}
+

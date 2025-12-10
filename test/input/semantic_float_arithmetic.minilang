@@ -1,0 +1,10 @@
+# Test arithmetic with floats
+# This should PASS - result should be FLOAT
+
+func test(): float {
+    var x: float := 3.14;
+    var y: int := 2;
+    var result: float := x * y;
+    return result;
+}
+
