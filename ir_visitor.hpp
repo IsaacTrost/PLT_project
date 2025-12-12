@@ -25,6 +25,8 @@ class IRLine{
 public:
     std::string instruction;
     std::vector<Register> operands;
+    std::vector<std::string> real_registers;
+    std::string label;  // For branch labels, function labels, etc. (defaults to "")
     virtual ~IRLine();
     virtual void print(int indent = 0) const;
     void accept(Visitor* visitor);
@@ -41,10 +43,13 @@ private:
 
 class LoadIrLineMem : public IRLine {
 public:
-    LoadIrLineMem(const Register& dest, const Var* variable);
+    LoadIrLineMem(const Register& dest, const Var* variable, int levels_down);
     void print(int indent = 0) const override;
+    const Var* getVariable() const { return variable; }
+    int getLevelsDown() const { return levels_down; }
 private:
     Var* variable;
+    int levels_down;
 };
 
 // Store instruction: store value from register
@@ -56,10 +61,13 @@ public:
 
 class StoreIrLineMem : public IRLine {
 public:
-    StoreIrLineMem(const Var* variable, const Register& source);
+    StoreIrLineMem(const Var* variable, const Register& source, int levels_down);
     void print(int indent = 0) const override;
+    const Var* getVariable() const { return variable; }
+    int getLevelsDown() const { return levels_down; }
 private:
     Var* variable;
+    int levels_down;
 };
 // Print instruction: print value from register
 class PrintIRLine : public IRLine {
@@ -73,6 +81,8 @@ class BIRLine : public IRLine {
 public:
     BIRLine(const Register& op1, const Register& op2, const std::string& label, bool is_equal);
     void print(int indent = 0) const override;
+    std::string getTargetLabel() const { return targetLabel; }
+    bool getIsEqual() const { return is_equal; }
 private:
     std::string targetLabel;
     bool is_equal;
@@ -84,6 +94,7 @@ class JIRLine : public IRLine {
 public:
     JIRLine(const std::string& label);
     void print(int indent = 0) const override;
+    std::string getTargetLabel() const { return targetLabel; }
 private:
     std::string targetLabel;
 };
@@ -93,6 +104,7 @@ class CallIRLine : public IRLine {
 public:
     CallIRLine(const std::string& functionName); //args have to be handled before this, and result is always in the first register
     void print(int indent = 0) const override;
+    std::string getFunctionName() const { return functionName; }
 private:
     std::string functionName;
 };
@@ -105,6 +117,18 @@ public:
     void print(int indent = 0) const override;
 private:
     std::string operation; // "+", "-", "*", "/"
+};
+
+// Label instruction: for function labels and branch target labels
+class LabelIRLine : public IRLine {
+public:
+    LabelIRLine(const std::string& labelName, bool isFunction = false);
+    void print(int indent = 0) const override;
+    std::string getLabelName() const { return labelName; }
+    bool getIsFunction() const { return isFunction; }
+private:
+    std::string labelName;
+    bool isFunction;
 };
 
 class IRVisitor : public Visitor {
@@ -174,7 +198,7 @@ private:
     Register newImmediateRegister(float value, DataType type);
     
     // Helper to get Register for a variable (loads from memory if needed)
-    Register getVarRegister(const Var* var);
+    Register getVarRegister(const Var* var, int levels_down);
     
     // Helper to add IRLine to current function/global scope
     void addIRLine(IRLine* line);

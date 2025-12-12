@@ -1,0 +1,16 @@
+func main(): int {
+    var a: int := 1;
+    var b: int := 2;
+    var c: int := 3;
+    var d: int := 4;
+    var e: int := 5;
+    
+    var result: int := a + b * c - d / e;
+    print(result);
+    
+    var result2: int := result * 2;
+    print(result2);
+    
+    return result2;
+}
+

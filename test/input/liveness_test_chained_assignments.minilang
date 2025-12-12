@@ -1,0 +1,13 @@
+func main(): int {
+    var a: int := 1;
+    var b: int := 2;
+    var c: int := 3;
+    
+    a := b;
+    b := c;
+    c := a + b;
+    
+    print(c);
+    return c;
+}
+

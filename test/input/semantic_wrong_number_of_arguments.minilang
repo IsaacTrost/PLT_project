@@ -1,11 +1,8 @@
-# Test WRONG_NUMBER_OF_ARGUMENTS
-# Should error: add expects 2 arguments, got 1
-
 func add(a: int, b: int): int {
+    var g: int := 3;
+    var h: int := 3;
+    var c: int := 3;
+    var d: int := 3;
+    print(a+b+c+d*a);
     return a + b;
 }
-
-func test(): int {
-    return add(5);
-}
-

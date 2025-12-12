@@ -1,0 +1,9 @@
+func main(): int {
+    var a: int := 10;
+    var b: int := 20;
+    var c: int := 30;  # Dead - never used
+    var d: int := a + b;
+    print(d);
+    return d;
+}
+

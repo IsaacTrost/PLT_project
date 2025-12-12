@@ -1,0 +1,17 @@
+func main(): int {
+    var x: int := 5;
+    var y: int := 10;
+    var z: int := 15;
+    
+    if (x > 0) {
+        var temp: int := x + y;
+        print(temp);
+    } else {
+        var temp2: int := x + z;
+        print(temp2);
+    }
+    
+    print(y);
+    return x;
+}
+

@@ -99,15 +99,9 @@ class ScopeManager {
     
     // Destructor to free all allocated Var/Function objects
     ~ScopeManager() {
-      if (moved_from) {
-        return;  // Don't delete if this object has been moved from
-      }
       for(auto* var : uuids) {
-        if (var != nullptr) {
-          delete var;
-        }
+        delete var;
       }
-      uuids.clear();  // Clear after deletion
     }
     
     // Delete copy constructor and assignment operator to prevent double deletion
@@ -118,38 +112,23 @@ class ScopeManager {
     ScopeManager(ScopeManager&& other) noexcept 
       : scopes(std::move(other.scopes)), 
         uuids(std::move(other.uuids)), 
-        var_map(std::move(other.var_map)),
-        moved_from(false) {
-      // After move, mark the source as moved from to prevent double deletion
-      other.moved_from = true;
+        var_map(std::move(other.var_map)) {
+      // Clear the moved-from object's uuids to prevent double deletion
       other.uuids.clear();
-      other.scopes.clear();
-      other.var_map.clear();
     }
     
     ScopeManager& operator=(ScopeManager&& other) noexcept {
       if (this != &other) {
-        // Delete existing pointers in this object (if not moved from)
-        if (!moved_from) {
-          for(auto* var : uuids) {
-            if (var != nullptr) {
-              delete var;
-            }
-          }
+        // Delete existing pointers in this object
+        for(auto* var : uuids) {
+          delete var;
         }
-        uuids.clear();
-        
         // Move from other
         scopes = std::move(other.scopes);
         uuids = std::move(other.uuids);
         var_map = std::move(other.var_map);
-        moved_from = false;  // This object now owns the data
-        
-        // Mark the source as moved from to prevent double deletion
-        other.moved_from = true;
+        // Clear the moved-from object's uuids to prevent double deletion
         other.uuids.clear();
-        other.scopes.clear();
-        other.var_map.clear();
       }
       return *this;
     }
@@ -198,7 +177,7 @@ class ScopeManager {
       uuids.push_back(v);
     }
     void addVar(const ParamNode& node){
-      Var* v = new Var(*node.name, node.type, Var_type::VAR, uuids.size(), -scopes[scopes.size() - 1].getLevel());
+      Var* v = new Var(*node.name, node.type, Var_type::VAR, uuids.size(), -scopes[scopes.size() - 1].getParamCount() - 1);
       scopes[scopes.size()-1].setParamCount(scopes[scopes.size() - 1].getParamCount() + 1);
       scopes[scopes.size() - 1].addVar(v);
       uuids.push_back(v);
@@ -252,6 +231,18 @@ class ScopeManager {
     void setCurrentReturnType(FunDecNode* node){
       scopes[scopes.size() - 1].setReturnType((Function*)var_map[node].first);
     }
+    void addDeclarationToNode(VarDecNode* node){
+      std::pair<Var*, int> pairy = findVar(node->name);
+      Var * var = pairy.first;
+      int levels_down = pairy.second;
+      var_map[node] = std::make_pair(var, levels_down);
+    }
+    void addDeclarationToNode(LetDecNode* node){
+      std::pair<Var*, int> pairy = findVar(node->name);
+      Var * var = pairy.first;
+      int levels_down = pairy.second;
+      var_map[node] = std::make_pair(var, levels_down);
+    }
     void addVarToNode(IdentifierExprNode* node){
       std::pair<Var*, int> pairy = findVar(node->name);
       Var * var = pairy.first;
@@ -295,7 +286,6 @@ class ScopeManager {
     std::vector<Scope> scopes;
     std::vector<Var*> uuids;
     std::map<ASTNode*, std::pair<Var*, int>> var_map;
-    bool moved_from = false;  // Flag to track if object has been moved from
 
 };
 

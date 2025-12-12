@@ -1,10 +1,18 @@
-func compute(x: int, y: int): int {
-    return x * y + x;
-}
+
 
 func main(): int {
-    var result: int := compute(5, 3);
+    var x: int := 5;
+    print(x + 5);
+    var y: int := 3;
+    var z: int := 4;
+    func compute(x: int, y: int): int {
+        z := 3;
+        return x * y + x;
+    }
+    var result: int := compute(x, y);
     print(result);
+    print(y);
+    print(z);
     return result;
 }
 

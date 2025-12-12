@@ -7,13 +7,12 @@ Compiler::Compiler(const std::string& sourceFile, const std::string& outputFile,
     if (debug) {
         std::cout << "Debug mode enabled" << std::endl;
     }
-    ctx = {
-        .inputFile = sourceFile,
-        .outputFile = outputFile,
-        .scopeManager = ScopeManager(),
-        .ast = nullptr,
-        .ir = "",
-    };
+    ctx.inputFile = sourceFile;
+    ctx.outputFile = outputFile;
+    ctx.scopeManager = ScopeManager();  // Use default constructor
+    ctx.ast = nullptr;
+    ctx.ir = "";
+    ctx.irVisitor = nullptr;
     stageOrder = {
         Stage::LEXING_AND_PARSING,
         Stage::SEMANTIC_ANALYSIS,

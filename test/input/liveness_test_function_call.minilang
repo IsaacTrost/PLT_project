@@ -1,0 +1,13 @@
+func add(a: int, b: int): int {
+    var result: int := a + b;
+    return result;
+}
+
+func main(): int {
+    var x: int := 5;
+    var y: int := 3;
+    var z: int := add(x, y);
+    print(z);
+    return z;
+}
+

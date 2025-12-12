@@ -1,4 +1,5 @@
 #include <fstream>
+#include <iostream>
 #include <string>
 #include "stageprocessor.hpp"
 #include "parser.tab.hpp"
@@ -65,12 +66,85 @@ bool OptimizationStageProcessor::process(CompilerContext& ctx) {
     }
 
     // IR generation step
-    IRGenerator irgen(ctx.ast, ctx.scopeManager);
+    IRGenerator irgen(ctx.ast, std::move(ctx.scopeManager));
     ctx.ir = irgen.generateIR();
+    ctx.irVisitor = irgen.getVisitor();  // Store visitor for optimization
+
+    // Print IR for debugging
+    std::cerr << "=== Generated IR ===" << std::endl;
+    std::cerr << ctx.ir << std::endl;
+    std::cerr << "=== End IR ===" << std::endl;
+    // Print global variables IRs individually
+    std::cerr << "=== Globals ===" << std::endl;
+    for (const auto& pair : ctx.irVisitor->getGlobalVariables()) {
+        std::cerr << "===" << std::endl;
+        for (IRLine* line : pair.second) {
+            line->print(0);
+        }
+    }
+
+    std::cerr << "=== Functions ===" << std::endl;
+    IROptimizer optimizer;
+    for (const auto& pair : ctx.irVisitor->getFunctions()) {
+        std::cerr << "===" << std::endl;
+        
+        // Perform liveness analysis on this function
+        FunctionLiveness liveness = optimizer.analyzeLiveness(pair.second);
+        
+        // Print each line with its liveness information
+        for (size_t i = 0; i < liveness.lines.size(); ++i) {
+            IRLine* line = liveness.lines[i];
+            const LivenessInfo& info = liveness.liveness[i];
+            
+            // Print the IR line
+            line->print(0);
+            
+            // Print live in set
+            std::cerr << "  Live In: {";
+            bool first = true;
+            for (const auto& reg : info.liveIn) {
+                if (!first) std::cerr << ", ";
+                std::cerr << reg;
+                first = false;
+            }
+            std::cerr << "}" << std::endl;
+            
+            // Print live out set
+            std::cerr << "  Live Out: {";
+            first = true;
+            for (const auto& reg : info.liveOut) {
+                if (!first) std::cerr << ", ";
+                std::cerr << reg;
+                first = false;
+            }
+            // For load_mem, print the associated Var* offset
+            if (auto* loadMem = dynamic_cast<LoadIrLineMem*>(line)) {
+                if (loadMem->getVariable()) {
+                    std::cerr << "  Offset: " << loadMem->getVariable()->scope_index << std::endl;
+                    std::cerr << "  Levels down: " << loadMem->getLevelsDown() << std::endl;
+                }
+            }
+            // For store_mem, print the associated Var* offset
+            if (auto* storeMem = dynamic_cast<StoreIrLineMem*>(line)) {
+                if (storeMem->getVariable()) {
+                    std::cerr << "  Offset: " << storeMem->getVariable()->scope_index << std::endl;
+                    std::cerr << "  Levels down: " << storeMem->getLevelsDown() << std::endl;
+                }
+            }
+            std::cerr << "}" << std::endl;
+        }
+    }
 
     // Run optimization passes on the IR
-    IROptimizer optimizer;
-    ctx.ir = optimizer.optimize(ctx.ir);
+    // Now optimizer can access ctx.irVisitor->getFunctions() and ctx.irVisitor->getGlobalVariables()
+    ctx.ir = optimizer.optimize(ctx.ir, ctx.irVisitor);
+    
+    // Perform liveness analysis for all functions and store in context
+    ctx.functionLiveness.clear();
+    for (const auto& pair : ctx.irVisitor->getFunctions()) {
+        FunctionLiveness liveness = optimizer.analyzeLiveness(pair.second);
+        ctx.functionLiveness.push_back(liveness);
+    }
 
     return true;
 }
@@ -80,7 +154,8 @@ std::string CodeGenerationStageProcessor::generateCode(CompilerContext& ctx) {
         std::cerr << "Code generation error: missing AST" << std::endl;
         return "";
     }
-    CodeGenerator codeGenerator(ctx.ast, ctx.scopeManager);
+    CodeGenerator codeGenerator(ctx.ast, std::move(ctx.scopeManager), 
+                                ctx.irVisitor, ctx.functionLiveness);
     return codeGenerator.generateCode();
 }
 

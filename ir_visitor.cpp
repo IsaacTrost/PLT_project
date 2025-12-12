@@ -90,25 +90,25 @@ Register IRVisitor::newImmediateRegister(float value, DataType type) {
 }
 
 // Helper to get Register for a variable (loads from memory if needed)
-Register IRVisitor::getVarRegister(const Var* var) {
+Register IRVisitor::getVarRegister(const Var* var, int levels_down) {
     Register result = newRegister(var->typey);
     // Create a load instruction to get the variable value
-    LoadIrLineMem* loadLine = new LoadIrLineMem(result, var);
+    LoadIrLineMem* loadLine = new LoadIrLineMem(result, var, levels_down);
     addIRLine(loadLine);
     return result;
 }
 
 // Helper to add IRLine to current function/global scope
 void IRVisitor::addIRLine(IRLine* line) {
-    // Check global scope first (when at program level)
+    // Check function scope first (when inside a function)
+    if (currentFunctionIndex >= 0 && currentFunctionIndex < static_cast<int>(functions.size())) {
+        functions[currentFunctionIndex].second.push_back(line);
+        return;
+    }
+    // Then check global scope (when at program level and not in a function)
     if (isProgramLevel && !globalVariables.empty()) {
         // Add to the last global variable's IR list
         globalVariables.back().second.push_back(line);
-        return;
-    }
-    // Then check function scope
-    if (currentFunctionIndex >= 0 && currentFunctionIndex < static_cast<int>(functions.size())) {
-        functions[currentFunctionIndex].second.push_back(line);
         return;
     }
     // INSERT_YOUR_CODE
@@ -148,80 +148,155 @@ void IRVisitor::visit(ParamNode* node) {
 }
 
 void IRVisitor::visit(FunDecNode* node) {
-    // TODO: Generate IR for function declaration
-    // Emit function label
-    emit("function " + *node->name + ":");
-
+    // Use label counter to ensure function label uniqueness
+    // Store the counter value for this function, but display just the name
+    std::string functionLabel = *node->name;
+    // Use labelCounter internally for uniqueness, but don't append to display name
+    int functionLabelId = labelCounter++;
+    
     functions.push_back(std::make_pair(node, std::vector<IRLine*>()));
     int last_function_index = currentFunctionIndex;
     currentFunctionIndex = functions.size() - 1;
+    
+    // Set isProgramLevel to false BEFORE adding function label so it goes to function scope
+    bool wasProgramLevel = isProgramLevel;
+    isProgramLevel = false;  // Inside function, not at program level
+    
+    // Create and add function label IR line (marked as function)
+    // The label field will store the unique identifier if needed
+    LabelIRLine* labelLine = new LabelIRLine(functionLabel, true);
+    labelLine->label = functionLabel + "_" + std::to_string(functionLabelId);  // Store unique label
+    addIRLine(labelLine);
+    
     // Visit parameters
     for(auto& param : *node->param_list) {
         param->accept(this);
     }
     
     // Visit function body
-    bool wasProgramLevel = isProgramLevel;
-    isProgramLevel = false;  // Inside function, not at program level
     for(auto& code : *node->code) {
         code->accept(this);
     }
+    
     isProgramLevel = wasProgramLevel;
     currentFunctionIndex = last_function_index;
     // TODO: Emit function end
 }
 
 void IRVisitor::visit(VarDecNode* node) {
-    // Evaluate the expression
-    Register exprResult = evaluateExpr(node->expr);
+    // Get the variable first to ensure it exists
+    std::pair<Var*, int> varInfo = scopeManager->getVar(node);
+    Var* var = varInfo.first;
+    node->print(0);
+    if (!var) {
+        throw std::runtime_error("IRVisitor::visit(VarDecNode*) called with variable not found in scope");
+    }
     
-    // If at program level, add to global variables list
+    // If at program level, add to global variables list FIRST
+    // This ensures globalVariables is not empty when we evaluate expressions
     if (isProgramLevel) {
         int last_function_index = currentFunctionIndex;
         currentFunctionIndex = -1;  // Use -1 to indicate global scope
+        
+        // Push to globalVariables BEFORE evaluating expression
+        // This ensures addIRLine can find the global variable entry
         globalVariables.push_back(std::make_pair(node, std::vector<IRLine*>()));
-        // Store result in global variable
-        std::pair<Var*, int> varInfo = scopeManager->getVar(node);
-        Var* var = varInfo.first;
-        if (var) {
-            StoreIrLineMem* storeLine = new StoreIrLineMem(var, exprResult);
-            addIRLine(storeLine);
+        
+        // Now evaluate the expression (this may create IR lines that go to globals)
+        Register exprResult = evaluateExpr(node->expr);
+        
+        // If the result is an immediate, we need to load it into a register first
+        // because store operations typically need a register, not a raw immediate
+        Register storeReg = exprResult;
+        if (exprResult.is_immediate) {
+            // Create a temp register and load the immediate into it
+            storeReg = newRegister(exprResult.type);
+            // For immediates, we create a load instruction from immediate to register
+            // The immediate register name is the value itself (e.g., "10")
+            LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+            addIRLine(loadLine);
         }
+        
+        // Store result in global variable
+        StoreIrLineMem* storeLine = new StoreIrLineMem(var, storeReg, varInfo.second);
+        addIRLine(storeLine);
+        
         currentFunctionIndex = last_function_index;
     } else {
-        // Store result in local variable
-        std::pair<Var*, int> varInfo = scopeManager->getVar(node);
-        Var* var = varInfo.first;
-        if (var) {
-            StoreIrLineMem* storeLine = new StoreIrLineMem(var, exprResult);
-            addIRLine(storeLine);
+        // We're inside a function - make sure currentFunctionIndex is valid
+        if (currentFunctionIndex < 0 || currentFunctionIndex >= static_cast<int>(functions.size())) {
+            throw std::runtime_error("IRVisitor::visit(VarDecNode*) called inside function but currentFunctionIndex is invalid");
         }
+        
+        // Evaluate the expression for local variable
+        Register exprResult = evaluateExpr(node->expr);
+        
+        // If the result is an immediate, load it into a register first
+        Register storeReg = exprResult;
+        if (exprResult.is_immediate) {
+            // Create a temp register and load the immediate into it
+            storeReg = newRegister(exprResult.type);
+            LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+            addIRLine(loadLine);
+        }
+        
+        // Store result in local variable
+        StoreIrLineMem* storeLine = new StoreIrLineMem(var, storeReg, varInfo.second);
+        addIRLine(storeLine);
     }
 }
 
 void IRVisitor::visit(LetDecNode* node) {
+    // Get the variable first
+    std::pair<Var*, int> varInfo = scopeManager->getVar(node);
+    Var* var = varInfo.first;
+    
+    if (!var) {
+        throw std::runtime_error("IRVisitor::visit(LetDecNode*) called with variable not found in scope");
+    }
+    
     // LetDecNode inherits from VarDecNode, so treat it as a global variable if at program level
     if (isProgramLevel) {
         int last_function_index = currentFunctionIndex;
         currentFunctionIndex = -1;  // Use -1 to indicate global scope
+        
+        // Push to globalVariables BEFORE evaluating expression
         globalVariables.push_back(std::make_pair(node, std::vector<IRLine*>()));
+        
+        // Evaluate the expression
         Register exprResult = evaluateExpr(node->expr);
-        // Get the variable
-        std::pair<Var*, int> varInfo = scopeManager->getVar(node);
-        Var* var = varInfo.first;
-        if (var) {
-            StoreIrLineMem* storeLine = new StoreIrLineMem(var, exprResult);
-            addIRLine(storeLine);
+        
+        // If the result is an immediate, load it into a register first
+        Register storeReg = exprResult;
+        if (exprResult.is_immediate) {
+            storeReg = newRegister(exprResult.type);
+            LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+            addIRLine(loadLine);
         }
+        
+        // Store result in global variable
+        StoreIrLineMem* storeLine = new StoreIrLineMem(var, storeReg, varInfo.second);
+        addIRLine(storeLine);
+        
         currentFunctionIndex = last_function_index;
     } else {
-        Register exprResult = evaluateExpr(node->expr);
-        std::pair<Var*, int> varInfo = scopeManager->getVar(node);
-        Var* var = varInfo.first;
-        if (var) {
-            StoreIrLineMem* storeLine = new StoreIrLineMem(var, exprResult);
-            addIRLine(storeLine);
+        // We're inside a function
+        if (currentFunctionIndex < 0 || currentFunctionIndex >= static_cast<int>(functions.size())) {
+            throw std::runtime_error("IRVisitor::visit(LetDecNode*) called inside function but currentFunctionIndex is invalid");
         }
+        
+        Register exprResult = evaluateExpr(node->expr);
+        
+        // If the result is an immediate, load it into a register first
+        Register storeReg = exprResult;
+        if (exprResult.is_immediate) {
+            storeReg = newRegister(exprResult.type);
+            LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+            addIRLine(loadLine);
+        }
+        
+        StoreIrLineMem* storeLine = new StoreIrLineMem(var, storeReg, varInfo.second);
+        addIRLine(storeLine);
     }
 }
 
@@ -329,7 +404,7 @@ Register IRVisitor::evaluateIdentifier(IdentifierExprNode* node) {
     }
     
     // Load the variable value into a register
-    return getVarRegister(var);
+    return getVarRegister(var, varInfo.second);
 }
 
 void IRVisitor::visit(FunctionCallExprNode* node) {
@@ -339,10 +414,16 @@ void IRVisitor::visit(FunctionCallExprNode* node) {
 
 Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     // Evaluate all arguments first
+    std::cout << "Evaluating function call: " << *node->name << std::endl;
+    node->print(0);
     std::vector<Register> argRegs;
     for (auto& arg : *node->args) {
-        Register argReg = evaluateExpr(arg);
-        argRegs.push_back(argReg);
+        std::pair<Var*, int> argVarInfo = scopeManager->getVar(arg);
+        Var* argVar = argVarInfo.first;
+        if (argVar) {
+            std::cout << "Arg variable: " << argVar->name << std::endl;
+            std::cout << "  scope index: " << argVar->scope_index << std::endl;
+        }
         // TODO: Move arguments to appropriate registers/stack positions before call
     }
     
@@ -361,8 +442,14 @@ Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     CallIRLine* callLine = new CallIRLine(*node->name);
     addIRLine(callLine);
     
-    // TODO: Result is in first register (as per comment in CallIRLine)
-    // You may need to handle this differently based on your calling convention
+    // According to calling convention, result is in first register (a0)
+    // Move the return value from a0 to our result register
+    Register returnReg;
+    returnReg.name = "a0";
+    returnReg.type = func->typey;
+    returnReg.is_immediate = false;
+    LoadIRLine* loadReturnLine = new LoadIRLine(result, returnReg);
+    addIRLine(loadReturnLine);
     
     return result;
 }
@@ -382,7 +469,16 @@ void IRVisitor::visit(AssignmentStmtNode* node) {
     std::pair<Var*, int> varInfo = scopeManager->getVar(node);
     Var* var = varInfo.first;
     if (var) {
-        StoreIrLineMem* storeLine = new StoreIrLineMem(var, exprResult);
+        // If the result is an immediate, load it into a register first
+        // because store operations need a register, not a raw immediate
+        Register storeReg = exprResult;
+        if (exprResult.is_immediate) {
+            storeReg = newRegister(exprResult.type);
+            LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+            addIRLine(loadLine);
+        }
+        
+        StoreIrLineMem* storeLine = new StoreIrLineMem(var, storeReg, varInfo.second);
         addIRLine(storeLine);
     }
 }
@@ -391,14 +487,15 @@ void IRVisitor::visit(IfStmtNode* node) {
     // Evaluate condition
     Register conditionResult = evaluateExpr(node->condition);
     
-    std::string elseLabel = newLabel();
     std::string endLabel = newLabel();
+    std::string elseLabel = node->else_block ? newLabel() : "";  // Only create else label if there's an else block
     
     // Create a zero register for comparison
     Register zeroReg = newImmediateRegister(0, conditionResult.type);
     
-    // Generate conditional jump: if condition == 0, jump to else or end
-    BIRLine* branchLine = new BIRLine(conditionResult, zeroReg, elseLabel.empty() ? endLabel : elseLabel, true);
+    // Generate conditional jump: if condition == 0, jump to else (if exists) or end
+    std::string targetLabel = node->else_block ? elseLabel : endLabel;
+    BIRLine* branchLine = new BIRLine(conditionResult, zeroReg, targetLabel, true);
     addIRLine(branchLine);
     
     // Generate then block
@@ -406,19 +503,21 @@ void IRVisitor::visit(IfStmtNode* node) {
         code->accept(this);
     }
     
-    // Jump to end if there's an else block
+    // Jump to end if there's an else block (to skip the else block)
     if(node->else_block) {
         JIRLine* jumpLine = new JIRLine(endLabel);
         addIRLine(jumpLine);
         // Emit else label
-        // TODO: Add label IR line if you have one
+        LabelIRLine* elseLabelLine = new LabelIRLine(elseLabel);
+        addIRLine(elseLabelLine);
         for(auto& code : *node->else_block) {
             code->accept(this);
         }
     }
     
     // Emit end label
-    // TODO: Add label IR line if you have one
+    LabelIRLine* endLabelLine = new LabelIRLine(endLabel);
+    addIRLine(endLabelLine);
 }
 
 void IRVisitor::visit(WhileStmtNode* node) {
@@ -426,7 +525,8 @@ void IRVisitor::visit(WhileStmtNode* node) {
     std::string endLabel = newLabel();
     
     // Emit loop label
-    // TODO: Add label IR line if you have one
+    LabelIRLine* loopLabelLine = new LabelIRLine(loopLabel);
+    addIRLine(loopLabelLine);
     
     // Evaluate condition
     Register conditionResult = evaluateExpr(node->condition);
@@ -448,14 +548,30 @@ void IRVisitor::visit(WhileStmtNode* node) {
     addIRLine(jumpLine);
     
     // Emit end label
-    // TODO: Add label IR line if you have one
+    LabelIRLine* endLabelLine = new LabelIRLine(endLabel);
+    addIRLine(endLabelLine);
 }
 
 void IRVisitor::visit(ReturnStmtNode* node) {
     // Evaluate expression
     Register exprResult = evaluateExpr(node->expr);
-    // TODO: Generate return instruction (may need to move result to return register)
-    // For now, the result is in exprResult register
+    
+    // According to calling convention, return value must be in first register (a0)
+    // If the result is an immediate, load it into a register first
+    Register storeReg = exprResult;
+    if (exprResult.is_immediate) {
+        storeReg = newRegister(exprResult.type);
+        LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+        addIRLine(loadLine);
+    }
+    
+    // Move the result to a0 (the return register)
+    Register returnReg;
+    returnReg.name = "a0";
+    returnReg.type = exprResult.type;
+    returnReg.is_immediate = false;
+    LoadIRLine* loadReturnLine = new LoadIRLine(returnReg, storeReg);
+    addIRLine(loadReturnLine);
 }
 
 void IRVisitor::visit(StatementNode* node) {
@@ -510,8 +626,8 @@ void PrintIRLine::print(int indent) const {
 }
 
 // LoadIrLineMem implementations
-LoadIrLineMem::LoadIrLineMem(const Register& dest, const Var* variable) 
-    : variable(const_cast<Var*>(variable)) {
+LoadIrLineMem::LoadIrLineMem(const Register& dest, const Var* variable, int levels_down) 
+    : variable(const_cast<Var*>(variable)), levels_down(levels_down) {
     instruction = "load_mem";
     operands.push_back(dest);
 }
@@ -522,8 +638,8 @@ void LoadIrLineMem::print(int indent) const {
 }
 
 // StoreIrLineMem implementations
-StoreIrLineMem::StoreIrLineMem(const Var* variable, const Register& source) 
-    : variable(const_cast<Var*>(variable)) {
+StoreIrLineMem::StoreIrLineMem(const Var* variable, const Register& source, int levels_down) 
+    : variable(const_cast<Var*>(variable)), levels_down(levels_down) {
     instruction = "store_mem";
     operands.push_back(source);
 }
@@ -539,6 +655,7 @@ BIRLine::BIRLine(const Register& op1, const Register& op2, const std::string& la
     instruction = is_equal ? "beq" : "bne";
     operands.push_back(op1);
     operands.push_back(op2);
+    this->label = label;  // Store label in IRLine base class
 }
 
 void BIRLine::print(int indent) const {
@@ -550,6 +667,7 @@ void BIRLine::print(int indent) const {
 // JIRLine implementations
 JIRLine::JIRLine(const std::string& label) : targetLabel(label) {
     instruction = "j";
+    this->label = label;  // Store label in IRLine base class
 }
 
 void JIRLine::print(int indent) const {
@@ -580,5 +698,21 @@ MathIRLine::MathIRLine(const std::string& operation, const Register& dest, const
 void MathIRLine::print(int indent) const {
     std::string indentStr(indent, ' ');
     std::cout << indentStr << operation << " " << operands[0].name << " " << operands[1].name << " " << operands[2].name << std::endl;
+}
+
+// LabelIRLine implementations
+LabelIRLine::LabelIRLine(const std::string& labelName, bool isFunction) 
+    : labelName(labelName), isFunction(isFunction) {
+    instruction = "label";
+    label = labelName;  // Store label in IRLine base class
+}
+
+void LabelIRLine::print(int indent) const {
+    std::string indentStr(indent, ' ');
+    if (isFunction) {
+        std::cout << indentStr << "function " << labelName << ":" << std::endl;
+    } else {
+        std::cout << indentStr << labelName << ":" << std::endl;
+    }
 }
 

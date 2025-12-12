@@ -3,16 +3,20 @@
 
 #include "astnode.hpp"
 #include "scope_manager.hpp"
+#include "ir_visitor.hpp"
 #include <string>
 
 class IRGenerator {
 private:
     ASTNode* ast;
     ScopeManager scopeManager;
+    IRVisitor* visitor;  // Store the visitor so it can be accessed later
     
 public:
-    IRGenerator(ASTNode* ast, ScopeManager scopeManager);
+    IRGenerator(ASTNode* ast, ScopeManager&& scopeManager);
+    ~IRGenerator();
     std::string generateIR();
+    IRVisitor* getVisitor() const { return visitor; }
 };
 
 #endif /* IR_GENERATOR_HPP */

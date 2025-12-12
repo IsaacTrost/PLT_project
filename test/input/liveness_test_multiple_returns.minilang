@@ -1,0 +1,19 @@
+func compute(x: int, y: int): int {
+    var temp: int := x * y;
+    if (temp > 10) {
+        var result: int := temp + 5;
+        return result;
+    } else {
+        var result2: int := temp - 5;
+        return result2;
+    }
+}
+
+func main(): int {
+    var a: int := 3;
+    var b: int := 4;
+    var c: int := compute(a, b);
+    print(c);
+    return c;
+}
+

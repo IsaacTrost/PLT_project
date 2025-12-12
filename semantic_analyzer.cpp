@@ -57,11 +57,13 @@ void scopeVisitor::visit(FunDecNode* node) {
 void scopeVisitor::visit(VarDecNode* node) {
   node->expr->accept(this);
   scopeManager->addVar(*node);
+  scopeManager->addDeclarationToNode(node);
 }
 
 void scopeVisitor::visit(LetDecNode* node) {
   node->expr->accept(this);
   scopeManager->addVar(*node);
+  scopeManager->addDeclarationToNode(node);
 }
 
 void scopeVisitor::visit(LiteralExprNode* node) {

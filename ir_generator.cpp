@@ -4,8 +4,13 @@
 #include "scope_manager.hpp"
 #include <string>
 
-IRGenerator::IRGenerator(ASTNode* ast, ScopeManager scopeManager) 
-    : ast(ast), scopeManager(scopeManager) {
+IRGenerator::IRGenerator(ASTNode* ast, ScopeManager&& scopeManager) 
+    : ast(ast), scopeManager(std::move(scopeManager)), visitor(nullptr) {
+}
+
+IRGenerator::~IRGenerator() {
+    // Visitor is owned by CompilerContext after getVisitor() is called
+    // Don't delete here - it will be cleaned up by CompilerContext
 }
 
 std::string IRGenerator::generateIR() {
@@ -15,8 +20,9 @@ std::string IRGenerator::generateIR() {
     }
     
     // Use IR visitor to generate IR from AST
-    IRVisitor visitor(&scopeManager);
-    ast->accept(&visitor);
-    return visitor.getIR();
+    // Store visitor as member so it can be accessed later for optimization
+    visitor = new IRVisitor(&scopeManager);
+    ast->accept(visitor);
+    return visitor->getIR();
 }
 
