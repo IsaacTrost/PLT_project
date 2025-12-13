@@ -1,15 +1,15 @@
 
 
 func main(): int {
-    var x: int := 5;
+    var x: float := 5.3;
     print(x + 5);
     var y: int := 3;
-    var z: int := 4;
+    var z: float := x + 3;
     func compute(x: int, y: int): int {
         z := 3;
         return x * y + x;
     }
-    var result: int := compute(x, y);
+    var result: int := compute(z, y);
     print(result);
     print(y);
     print(z);

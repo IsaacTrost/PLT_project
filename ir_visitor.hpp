@@ -45,7 +45,7 @@ class LoadIrLineMem : public IRLine {
 public:
     LoadIrLineMem(const Register& dest, const Var* variable, int levels_down);
     void print(int indent = 0) const override;
-    const Var* getVariable() const { return variable; }
+    Var* getVariable() const { return variable; }
     int getLevelsDown() const { return levels_down; }
 private:
     Var* variable;
@@ -63,7 +63,7 @@ class StoreIrLineMem : public IRLine {
 public:
     StoreIrLineMem(const Var* variable, const Register& source, int levels_down);
     void print(int indent = 0) const override;
-    const Var* getVariable() const { return variable; }
+    Var* getVariable() const { return variable; }
     int getLevelsDown() const { return levels_down; }
 private:
     Var* variable;
@@ -117,6 +117,13 @@ public:
     void print(int indent = 0) const override;
 private:
     std::string operation; // "+", "-", "*", "/"
+};
+
+// Convert instruction: converts int to float
+class CvtIntToFloatIRLine : public IRLine {
+public:
+    CvtIntToFloatIRLine(const Register& dest, const Register& source);
+    void print(int indent = 0) const override;
 };
 
 // Label instruction: for function labels and branch target labels

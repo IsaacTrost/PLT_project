@@ -358,6 +358,24 @@ Register IRVisitor::evaluateBinary(BinaryExprNode* node) {
                      ? DataType::FLOAT : DataType::INT;
     }
     
+    // Convert int operands to float if result is float
+    if (resultType == DataType::FLOAT) {
+        // Convert left operand if it's int
+        if (leftResult.type == DataType::INT) {
+            Register floatLeft = newRegister(DataType::FLOAT);
+            CvtIntToFloatIRLine* cvtLeft = new CvtIntToFloatIRLine(floatLeft, leftResult);
+            addIRLine(cvtLeft);
+            leftResult = floatLeft;
+        }
+        // Convert right operand if it's int
+        if (rightResult.type == DataType::INT) {
+            Register floatRight = newRegister(DataType::FLOAT);
+            CvtIntToFloatIRLine* cvtRight = new CvtIntToFloatIRLine(floatRight, rightResult);
+            addIRLine(cvtRight);
+            rightResult = floatRight;
+        }
+    }
+    
     // Create result register
     Register result = newRegister(resultType);
     
@@ -416,23 +434,32 @@ Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     // Evaluate all arguments first
     std::cout << "Evaluating function call: " << *node->name << std::endl;
     node->print(0);
-    std::vector<Register> argRegs;
-    for (auto& arg : *node->args) {
-        std::pair<Var*, int> argVarInfo = scopeManager->getVar(arg);
-        Var* argVar = argVarInfo.first;
-        if (argVar) {
-            std::cout << "Arg variable: " << argVar->name << std::endl;
-            std::cout << "  scope index: " << argVar->scope_index << std::endl;
-        }
-        // TODO: Move arguments to appropriate registers/stack positions before call
-    }
     
-    // Get function info
+    // Get function info first to know expected argument types
     std::pair<Var*, int> varInfo = scopeManager->getVar(node);
     Function* func = dynamic_cast<Function*>(varInfo.first);
     
     if (!func) {
         throw std::runtime_error("IRVisitor::evaluateFunctionCall called with no function found");
+    }
+    
+    std::vector<Register> argRegs;
+    for (size_t i = 0; i < node->args->size(); ++i) {
+        Register argReg = evaluateExpr((*node->args)[i]);
+        
+        // Check if conversion is needed: function expects float but argument is int
+        if (i < func->args_types.size() && 
+            func->args_types[i] == DataType::FLOAT && 
+            argReg.type == DataType::INT) {
+            // Convert int to float
+            Register floatReg = newRegister(DataType::FLOAT);
+            CvtIntToFloatIRLine* cvtLine = new CvtIntToFloatIRLine(floatReg, argReg);
+            addIRLine(cvtLine);
+            argReg = floatReg;
+        }
+        
+        argRegs.push_back(argReg);
+        // TODO: Move arguments to appropriate registers/stack positions before call
     }
     
     // Create result register
@@ -442,10 +469,10 @@ Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     CallIRLine* callLine = new CallIRLine(*node->name);
     addIRLine(callLine);
     
-    // According to calling convention, result is in first register (a0)
-    // Move the return value from a0 to our result register
+    // According to calling convention, result is in first register (v0)
+    // Move the return value from v0 to our result register
     Register returnReg;
-    returnReg.name = "a0";
+    returnReg.name = "v0";
     returnReg.type = func->typey;
     returnReg.is_immediate = false;
     LoadIRLine* loadReturnLine = new LoadIRLine(result, returnReg);
@@ -556,7 +583,7 @@ void IRVisitor::visit(ReturnStmtNode* node) {
     // Evaluate expression
     Register exprResult = evaluateExpr(node->expr);
     
-    // According to calling convention, return value must be in first register (a0)
+    // According to calling convention, return value must be in first register (v0)
     // If the result is an immediate, load it into a register first
     Register storeReg = exprResult;
     if (exprResult.is_immediate) {
@@ -565,9 +592,9 @@ void IRVisitor::visit(ReturnStmtNode* node) {
         addIRLine(loadLine);
     }
     
-    // Move the result to a0 (the return register)
+    // Move the result to v0 (the return register)
     Register returnReg;
-    returnReg.name = "a0";
+    returnReg.name = "v0";
     returnReg.type = exprResult.type;
     returnReg.is_immediate = false;
     LoadIRLine* loadReturnLine = new LoadIRLine(returnReg, storeReg);
@@ -698,6 +725,18 @@ MathIRLine::MathIRLine(const std::string& operation, const Register& dest, const
 void MathIRLine::print(int indent) const {
     std::string indentStr(indent, ' ');
     std::cout << indentStr << operation << " " << operands[0].name << " " << operands[1].name << " " << operands[2].name << std::endl;
+}
+
+// CvtIntToFloatIRLine implementations
+CvtIntToFloatIRLine::CvtIntToFloatIRLine(const Register& dest, const Register& source) {
+    instruction = "cvt_int_to_float";
+    operands.push_back(dest);
+    operands.push_back(source);
+}
+
+void CvtIntToFloatIRLine::print(int indent) const {
+    std::string indentStr(indent, ' ');
+    std::cout << indentStr << "cvt_int_to_float " << operands[0].name << " " << operands[1].name << std::endl;
 }
 
 // LabelIRLine implementations
