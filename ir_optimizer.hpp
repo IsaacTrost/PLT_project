@@ -38,6 +38,12 @@ private:
                          std::map<std::string, size_t>& labelToIndex,
                          std::map<size_t, std::vector<size_t>>& successors);
     bool isRegisterName(const std::string& name);
+    
+    // Optimization passes
+    std::vector<IRLine*> copyPropagation(const std::vector<IRLine*>& lines, const FunctionLiveness& liveness);
+    std::vector<IRLine*> deadCodeElimination(const std::vector<IRLine*>& lines, const FunctionLiveness& liveness);
+    std::vector<IRLine*> constantFolding(const std::vector<IRLine*>& lines);
+    std::vector<IRLine*> commonSubexpressionElimination(const std::vector<IRLine*>& lines);
 };
 
 #endif /* IR_OPTIMIZER_HPP */

@@ -1,0 +1,17 @@
+# Test: Recursive function that should terminate
+# Risk: If recursion doesn't properly handle base case, could recurse forever
+
+func countdown(n: int): int {
+    print(n);
+    if (n <= 0) {
+        return 0;
+    } else {
+        return countdown(n - 1);
+    }
+}
+
+func main(): int {
+    var result: int := countdown(5);
+    print(result);
+    return result;
+}

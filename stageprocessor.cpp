@@ -69,76 +69,55 @@ bool OptimizationStageProcessor::process(CompilerContext& ctx) {
     IRGenerator irgen(ctx.ast, std::move(ctx.scopeManager));
     ctx.ir = irgen.generateIR();
     ctx.irVisitor = irgen.getVisitor();  // Store visitor for optimization
+    // Move ScopeManager back to ctx so it persists (IRVisitor has pointers to its Var objects)
+    ctx.scopeManager = irgen.moveScopeManager();
+    // Update IRVisitor to point to the moved ScopeManager
+    if (ctx.irVisitor) {
+        ctx.irVisitor->setScopeManager(&ctx.scopeManager);
+    }
 
     // Print IR for debugging
-    std::cerr << "=== Generated IR ===" << std::endl;
-    std::cerr << ctx.ir << std::endl;
-    std::cerr << "=== End IR ===" << std::endl;
+    // std::cerr << "=== Generated IR ===" << std::endl;
+    // std::cerr << ctx.ir << std::endl;
+    // std::cerr << "=== End IR ===" << std::endl;
     // Print global variables IRs individually
-    std::cerr << "=== Globals ===" << std::endl;
-    for (const auto& pair : ctx.irVisitor->getGlobalVariables()) {
-        std::cerr << "===" << std::endl;
-        for (IRLine* line : pair.second) {
-            line->print(0);
-        }
-    }
+    // std::cerr << "=== Globals ===" << std::endl;
+    // for (const auto& pair : ctx.irVisitor->getGlobalVariables()) {
+    //     std::cerr << "===" << std::endl;
+    //     for (IRLine* line : pair.second) {
+    //         line->print(0);
+    //     }
+    // }
 
-    std::cerr << "=== Functions ===" << std::endl;
+    // std::cerr << "=== Functions ===" << std::endl;
     IROptimizer optimizer;
-    for (const auto& pair : ctx.irVisitor->getFunctions()) {
-        std::cerr << "===" << std::endl;
+    // for (const auto& pair : ctx.irVisitor->getFunctions()) {
+    //     // std::cerr << "===" << std::endl;
+    //     std::cerr << "=== Function ===" << std::endl;
+    //     std::cerr << pair.first->name << std::endl;
+    //     // Perform liveness analysis on this function
+    //     FunctionLiveness liveness = optimizer.analyzeLiveness(pair.second);
+    //     // Print IR of the function for debugging
+    //     for (IRLine* line : pair.second) {
+    //         if (line) line->print(0);
+    //     }
+    //     std::cerr << "=== End Function ===" << std::endl;
         
-        // Perform liveness analysis on this function
-        FunctionLiveness liveness = optimizer.analyzeLiveness(pair.second);
-        
-        // Print each line with its liveness information
-        for (size_t i = 0; i < liveness.lines.size(); ++i) {
-            IRLine* line = liveness.lines[i];
-            const LivenessInfo& info = liveness.liveness[i];
-            
-            // Print the IR line
-            line->print(0);
-            
-            // Print live in set
-            std::cerr << "  Live In: {";
-            bool first = true;
-            for (const auto& reg : info.liveIn) {
-                if (!first) std::cerr << ", ";
-                std::cerr << reg;
-                first = false;
-            }
-            std::cerr << "}" << std::endl;
-            
-            // Print live out set
-            std::cerr << "  Live Out: {";
-            first = true;
-            for (const auto& reg : info.liveOut) {
-                if (!first) std::cerr << ", ";
-                std::cerr << reg;
-                first = false;
-            }
-            // For load_mem, print the associated Var* offset
-            if (auto* loadMem = dynamic_cast<LoadIrLineMem*>(line)) {
-                if (loadMem->getVariable()) {
-                    std::cerr << "  Offset: " << loadMem->getVariable()->scope_index << std::endl;
-                    std::cerr << "  Levels down: " << loadMem->getLevelsDown() << std::endl;
-                }
-            }
-            // For store_mem, print the associated Var* offset
-            if (auto* storeMem = dynamic_cast<StoreIrLineMem*>(line)) {
-                if (storeMem->getVariable()) {
-                    std::cerr << "  Offset: " << storeMem->getVariable()->scope_index << std::endl;
-                    std::cerr << "  Levels down: " << storeMem->getLevelsDown() << std::endl;
-                }
-            }
-            std::cerr << "}" << std::endl;
-        }
-    }
+    // }
 
     // Run optimization passes on the IR
     // Now optimizer can access ctx.irVisitor->getFunctions() and ctx.irVisitor->getGlobalVariables()
     ctx.ir = optimizer.optimize(ctx.ir, ctx.irVisitor);
-    
+    // std::cerr << "\n\n=== Optimized IR ===\n\n" << std::endl;
+    // Print IR of the function for debugging AGAIN
+    // for (const auto& pair : ctx.irVisitor->getFunctions()) {
+    //     std::cerr << "=== Function ===" << std::endl;
+    //     std::cerr << pair.first->name << std::endl;
+    //     for (IRLine* line : pair.second) {
+    //         if (line) line->print(0);
+    //     }
+    //     std::cerr << "=== End Function ===" << std::endl;
+    // }
     // Perform liveness analysis for all functions and store in context
     ctx.functionLiveness.clear();
     for (const auto& pair : ctx.irVisitor->getFunctions()) {

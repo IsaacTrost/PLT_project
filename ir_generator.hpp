@@ -17,6 +17,7 @@ public:
     ~IRGenerator();
     std::string generateIR();
     IRVisitor* getVisitor() const { return visitor; }
+    ScopeManager moveScopeManager() { return std::move(scopeManager); }
 };
 
 #endif /* IR_GENERATOR_HPP */

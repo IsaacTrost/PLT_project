@@ -1,0 +1,17 @@
+# Test: While loop with bool condition and nested if
+# Risk: Bool evaluation in loop condition might be wrong
+
+func main(): int {
+    var flag: bool := true;
+    var counter: int := 0;
+    
+    while (flag) {
+        counter := counter + 1;
+        print(counter);
+        if (counter >= 4) {
+            flag := false;
+        }
+    }
+    
+    return counter;
+}

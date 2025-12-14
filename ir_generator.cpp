@@ -14,7 +14,6 @@ IRGenerator::~IRGenerator() {
 }
 
 std::string IRGenerator::generateIR() {
-    // TODO: Implement IR generation from AST
     if (!ast) {
         return "";
     }

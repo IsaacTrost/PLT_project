@@ -1,0 +1,53 @@
+func main(): int {
+    var x: int := 5;
+    var y: int := 3;
+    var z: int := 5;
+    
+    print(x);
+    print(y);
+    print(z);
+    
+    var eq1: bool := x == z;
+    print(eq1);
+    
+    var eq2: bool := x == y;
+    print(eq2);
+    
+    var ne1: bool := x != y;
+    print(ne1);
+    
+    var ne2: bool := x != z;
+    print(ne2);
+    
+    var lt1: bool := y < x;
+    print(lt1);
+    
+    var lt2: bool := x < y;
+    print(lt2);
+    
+    var gt1: bool := x > y;
+    print(gt1);
+    
+    var gt2: bool := y > x;
+    print(gt2);
+    
+    var le1: bool := x <= z;
+    print(le1);
+    
+    var le2: bool := x <= y;
+    print(le2);
+    
+    var ge1: bool := x >= z;
+    print(ge1);
+    
+    var ge2: bool := x >= y;
+    print(ge2);
+    
+    var comp_immediate1: bool := x > 5;
+    print(comp_immediate1);
+    
+    var comp_immediate2: bool := y < 4;
+    print(comp_immediate2);
+    
+    return 0;
+}

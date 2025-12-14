@@ -1,0 +1,105 @@
+var accumulator: int := 0;
+var step: int := 1;
+let threshold: int := 10;
+
+func accumulate(value: int): int {
+    accumulator := accumulator + value;
+    print(accumulator);
+    print(step);
+    return accumulator;
+}
+
+func nested_loops(outer: int): int {
+    var outer_sum: int := 0;
+    var i: int := 0;
+    
+    while (i < outer) {
+        var inner_sum: int := 0;
+        var j: int := 0;
+        
+        func inner_loop(limit: int): int {
+            var sum: int := 0;
+            var k: int := 0;
+            while (k < limit) {
+                sum := sum + k + accumulator;
+                print(sum);
+                print(step);
+                k := k + 1;
+            }
+            return sum;
+        }
+        
+        inner_sum := inner_loop(i + 1);
+        print(inner_sum);
+        outer_sum := outer_sum + inner_sum;
+        i := i + 1;
+        print(accumulator);
+    }
+    
+    print(outer_sum);
+    return outer_sum;
+}
+
+func conditional_nesting(test: int): int {
+    var result: int := 0;
+    
+    if (test > threshold) {
+        var high: int := test * 2;
+        print(high);
+        print(accumulator);
+        
+        func high_handler(val: int): int {
+            var handled: int := val + accumulator + step;
+            print(handled);
+            return handled;
+        }
+        
+        result := high_handler(high);
+    } else {
+        var low: int := test + accumulator;
+        print(low);
+        print(step);
+        
+        func low_handler(val: int): int {
+            var handled: int := val - step;
+            print(handled);
+            print(threshold);
+            return handled;
+        }
+        
+        result := low_handler(low);
+    }
+    
+    print(result);
+    return result;
+}
+
+func main(): int {
+    print(accumulator);
+    print(step);
+    print(threshold);
+    
+    var acc1: int := accumulate(5);
+    var acc2: int := accumulate(3);
+    var acc3: int := accumulate(2);
+    
+    print(accumulator);
+    
+    step := step + 1;
+    print(step);
+    
+    var loop_result: int := nested_loops(3);
+    print(loop_result);
+    
+    var cond_result1: int := conditional_nesting(15);
+    var cond_result2: int := conditional_nesting(5);
+    
+    print(cond_result1);
+    print(cond_result2);
+    print(accumulator);
+    
+    var final: int := acc1 + acc2 + acc3 + loop_result + cond_result1 + cond_result2;
+    print(final);
+    return final;
+}
+

@@ -1,0 +1,45 @@
+func main(): int {
+    var f1: float := 3.14;
+    var f2: float := 2.71;
+    var f3: float := 1.0;
+    var f4: float := 0.5;
+    
+    print(f1);
+    print(f2);
+    print(f3);
+    print(f4);
+    
+    var sum: float := f1 + f2;
+    print(sum);
+    
+    var diff: float := f1 - f2;
+    print(diff);
+    
+    var prod: float := f1 * f2;
+    print(prod);
+    
+    var quot: float := f1 / f2;
+    print(quot);
+    
+    var add_immediate: float := f1 + 1.5;
+    print(add_immediate);
+    
+    var sub_immediate: float := f2 - 0.5;
+    print(sub_immediate);
+    
+    var mul_immediate: float := f3 * 2.0;
+    print(mul_immediate);
+    
+    var div_immediate: float := f1 / 2.0;
+    print(div_immediate);
+    
+    
+    var complex_expr: float := f1 + f2 * 2.0 - 1.0;
+    print(complex_expr);
+    
+    var nested: float := ((f1 * 2.0) + (f2 / 2.0)) * 3.0;
+    print(nested);
+    print(3/0);
+    
+    return 0;
+}

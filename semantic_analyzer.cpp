@@ -101,8 +101,8 @@ void scopeVisitor::visit(AssignmentStmtNode* node) {
 }
 
 void scopeVisitor::visit(IfStmtNode* node) {
-  scopeManager->addScope(false);
   node->condition->accept(this);
+  scopeManager->addScope(false);
   for(auto& code : *node->then_block) {
     code->accept(this);
   }
@@ -117,8 +117,8 @@ void scopeVisitor::visit(IfStmtNode* node) {
 }
 
 void scopeVisitor::visit(WhileStmtNode* node) {
-  scopeManager->addScope(false);
   node->condition->accept(this);
+  scopeManager->addScope(false);
   for(auto& code : *node->block) {
     code->accept(this);
   }

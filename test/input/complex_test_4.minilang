@@ -1,0 +1,80 @@
+var x: int := 0;
+var y: int := 1;
+var z: int := 2;
+let constant: int := 42;
+
+func fibonacci(n: int): int {
+    if (n <= 1) {
+        return n;
+    } else {
+        return fibonacci(n - 1) + fibonacci(n - 2);
+    }
+}
+
+func modify_globals(): int {
+    x := x + 1;
+    y := y * 2;
+    z := z - 1;
+    print(x);
+    print(y);
+    print(z);
+    return x + y + z;
+}
+
+func scope_chain(a: int): int {
+    var level1: int := a;
+    
+    func level2(b: int): int {
+        var l2: int := b + level1;
+        print(l2);
+        print(x);
+        
+        func level3(c: int): int {
+            var l3: int := c + l2 + level1;
+            print(l3);
+            print(y);
+            print(constant);
+            return l3;
+        }
+        
+        var l3_result: int := level3(l2);
+        print(l3_result);
+        return l3_result;
+    }
+    
+    var l2_result: int := level2(level1);
+    print(l2_result);
+    return l2_result;
+}
+
+func main(): int {
+    print(x);
+    print(y);
+    print(z);
+    print(constant);
+    
+    var fib5: int := fibonacci(5);
+    print(fib5);
+    
+    var mod_result: int := modify_globals();
+    print(mod_result);
+    
+    print(x);
+    print(y);
+    print(z);
+    
+    var chain_result: int := scope_chain(10);
+    print(chain_result);
+    
+    var mod_result2: int := modify_globals();
+    print(mod_result2);
+    
+    print(x);
+    print(y);
+    print(z);
+    
+    var total: int := fib5 + mod_result + chain_result + mod_result2 + constant;
+    print(total);
+    return total;
+}
+

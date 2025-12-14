@@ -1,0 +1,79 @@
+var global_a: int := 1;
+var global_b: int := 2;
+var global_c: int := 3;
+let pi_approx: int := 3;
+
+func deep_nest(x: int): int {
+    var depth1: int := x;
+    
+    func depth2(y: int): int {
+        var d2: int := y + global_a;
+        
+        func depth3(z: int): int {
+            var d3: int := z + global_b;
+            print(d3);
+            print(depth1);
+            print(d2);
+            print(global_c);
+            return d3 + depth1 + d2 + global_c;
+        }
+        
+        var d3_result: int := depth3(d2);
+        print(d3_result);
+        print(global_a);
+        return d3_result + global_a;
+    }
+    
+    var d2_result: int := depth2(depth1);
+    print(d2_result);
+    return d2_result;
+}
+
+func complex_control(base: int): int {
+    var result: int := 0;
+    var i: int := 0;
+    
+    while (i < base) {
+        if (i > global_a) {
+            var temp: int := i * global_b;
+            print(temp);
+            result := result + temp;
+        } else {
+            var temp: int := i + global_c;
+            print(temp);
+            result := result + temp;
+        }
+        i := i + 1;
+        print(global_a);
+        print(global_b);
+    }
+    
+    print(result);
+    return result;
+}
+
+func main(): int {
+    print(global_a);
+    print(global_b);
+    print(global_c);
+    print(pi_approx);
+    
+    global_a := global_a + 10;
+    global_b := global_b * 2;
+    global_c := global_c - 1;
+    
+    print(global_a);
+    print(global_b);
+    print(global_c);
+    
+    var deep_result: int := deep_nest(5);
+    print(deep_result);
+    
+    var control_result: int := complex_control(4);
+    print(control_result);
+    
+    var final: int := deep_result + control_result + global_a + global_b + global_c;
+    print(final);
+    return final;
+}
+

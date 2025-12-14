@@ -25,6 +25,7 @@ class Function : public Var {
     std::vector<DataType> args_types;
     Function(std::string name, DataType typey, Var_type lety, long unsigned uuid, std::vector<DataType> args_types) : Var(name, typey, lety, uuid, 0), args_types(args_types) {}
     Function() = default; 
+    std::string function_real_name;
     virtual ~Function() = default;
 };
 
@@ -144,8 +145,10 @@ class ScopeManager {
         }
         else{
           scopes[scopes.size() - 1].setLevel(scopes[scopes.size() - 2].getLevel());
-          scopes[scopes.size() - 1].setScopeIndex(scopes[scopes.size() - 1].getScopeIndex());
-          scopes[scopes.size() - 1].setParamCount(scopes[scopes.size() - 1].getParamCount());
+          // Block scopes inherit the scope_index counter from parent scope
+          // so variables in nested blocks continue the numbering sequence
+          scopes[scopes.size() - 1].setScopeIndex(scopes[scopes.size() - 2].getScopeIndex());
+          scopes[scopes.size() - 1].setParamCount(scopes[scopes.size() - 2].getParamCount());
         }
       }
       else{
@@ -184,10 +187,20 @@ class ScopeManager {
     }
     std::pair<Var*, int> findIdentifier(std::string * name){
       int i = scopes.size() - 1;
-      int levels_down = 0;
-      for(; i >= 0; i--, levels_down++){
+      int current_function_level = (scopes.size() > 0) ? scopes[scopes.size() - 1].getLevel() : 0;
+      for(; i >= 0; i--){
          Var * var = scopes[i].findIdentifier(*name); 
          if(var != nullptr){
+          // Check if variable is in same function (same level) or outer function
+          int var_scope_level = scopes[i].getLevel();
+          int levels_down;
+          if(var_scope_level == current_function_level){
+            // Variable is in same function, levels_down should be 0
+            levels_down = 0;
+          } else {
+            // Variable is in outer function, calculate based on level difference
+            levels_down = current_function_level - var_scope_level;
+          }
           return std::make_pair(var, levels_down);
          }
       }
@@ -205,19 +218,30 @@ class ScopeManager {
       throw SemanticException(SemanticErrorType::UNDECLARED_IDENTIFIER, SemanticErrorContext::Identifier(*name));
     }
 
-    Function * findFunction(std::string * name){
-      Var * var = findIdentifier(name).first;
+    std::pair<Function*, int> findFunction(std::string * name){
+      std::pair<Var*, int> pairy = findIdentifier(name);
+      Var * var = pairy.first;
+      int levels_down = pairy.second;
       if(var != nullptr){
         if(var->lety != Var_type::FUNCTION){
           throw SemanticException(SemanticErrorType::NOT_A_FUNCTION, SemanticErrorContext::Function(var->name));
         }
-        return (Function *)var;
+        return std::make_pair((Function *)var, levels_down);
       }
       throw SemanticException(SemanticErrorType::UNDECLARED_FUNCTION, SemanticErrorContext::Function(*name));
     }
 
     void addFun(FunDecNode * node, bool this_scope = false){
       Function* v = new Function(*node->name, node->type, Var_type::FUNCTION, uuids.size(), std::vector<DataType>()); 
+      v->function_real_name = *node->name + "_" + std::to_string(function_counter++);
+      if(scopes.size() == 1 && *node->name == "main"){
+        v->function_real_name = *node->name;
+        v->global = true;
+      }
+      else if(*node->name == "main"){
+        v->function_real_name = *node->name;
+        v->global = false;
+      }
       for(auto& param : *node->param_list){
         v->args_types.push_back(param->type);
       }
@@ -251,8 +275,10 @@ class ScopeManager {
       var_map[node] = std::make_pair(var, levels_down);
     }
     void addFunctionToNode(FunctionCallExprNode* node){
-      Function * var = findFunction(node->name);
-      var_map[node] = std::make_pair(var, 0);
+      std::pair<Function*, int> pairy = findFunction(node->name);
+      Function * var = pairy.first;
+      int levels_down = pairy.second;
+      var_map[node] = std::make_pair(var, levels_down);
     }
     void addReturnToNode(ReturnStmtNode* node){
       Function * function = scopes[scopes.size() - 1].getReturnType();
@@ -286,6 +312,7 @@ class ScopeManager {
     std::vector<Scope> scopes;
     std::vector<Var*> uuids;
     std::map<ASTNode*, std::pair<Var*, int>> var_map;
+    int function_counter = 0;
 
 };
 

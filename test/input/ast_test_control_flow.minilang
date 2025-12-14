@@ -1,13 +1,8 @@
-func test(x: int): int {
-    if (x > 0) {
-        print(x);
-    }
-    
+func main(): int {
+    var x:int := 100;
     while (x > 0) {
         x := x - 1;
+        print(x);
     }
-    
-    x := test(x);
     return x;
 }
-

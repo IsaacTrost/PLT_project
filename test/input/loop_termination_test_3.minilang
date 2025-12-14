@@ -1,0 +1,16 @@
+# Test: Nested while loops
+# Risk: Inner loop variable might affect outer loop incorrectly
+
+func main(): int {
+    var outer: int := 3;
+    while (outer > 0) {
+        print(outer);
+        var inner: int := 2;
+        while (inner > 0) {
+            print(inner);
+            inner := inner - 1;
+        }
+        outer := outer - 1;
+    }
+    return outer;
+}

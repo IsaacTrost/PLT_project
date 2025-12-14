@@ -1,0 +1,39 @@
+func main(): int {
+    var shared: int := 50;
+    print(shared);
+    
+    func level1(a: int): int {
+        var l1: int := a + shared;
+        print(l1);
+        print(shared);
+        
+        func level2(b: int): int {
+            var l2: int := b + shared + l1;
+            print(l2);
+            print(shared);
+            
+            func level3(c: int): int {
+                var l3: int := c + shared + l1 + l2;
+                print(l3);
+                print(shared);
+                shared := shared + 5;
+                return l3;
+            }
+            
+            var l3_result: int := level3(l2);
+            print(l3_result);
+            print(shared);
+            return l3_result;
+        }
+        
+        var l2_result: int := level2(l1);
+        print(l2_result);
+        print(shared);
+        return l2_result;
+    }
+    
+    var final: int := level1(10);
+    print(final);
+    print(shared);
+    return final;
+}

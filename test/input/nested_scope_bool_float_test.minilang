@@ -1,0 +1,47 @@
+func main(): int {
+    var threshold: float := 10.0;
+    var enabled: bool := true;
+    print(threshold);
+    print(enabled);
+    
+    func check_threshold(x: float): bool {
+        var result: bool := x > threshold;
+        print(result);
+        print(threshold);
+        print(enabled);
+        return result;
+    }
+    
+    func process_value(y: float): float {
+        var is_valid: bool := check_threshold(y);
+        print(is_valid);
+        var result: float := 0.0;
+        if (is_valid && enabled) {
+            result := y * 2.0;
+        } else {
+            result := y / 2.0;
+        }
+        print(result);
+        print(threshold);
+        print(enabled);
+        threshold := threshold + 1.0;
+        return result;
+    }
+    
+    var result1: bool := check_threshold(15.0);
+    print(result1);
+    print(threshold);
+    
+    var result2: float := process_value(12.0);
+    print(result2);
+    print(threshold);
+    print(enabled);
+    
+    enabled := false;
+    var result3: float := process_value(8.0);
+    print(result3);
+    print(threshold);
+    print(enabled);
+    
+    return 0;
+}

@@ -1,5 +1,5 @@
-func outer(n: int): bool {
-    var x: int := 10;
+func main(n: int): bool {
+    var x: int := (10);
     
     if (n > 5) {
         var y: int := 20;

@@ -1,0 +1,44 @@
+func main(): int {
+    var int_val: int := 10;
+    var float_val: float := 5.5;
+    var bool_val: bool := true;
+    print(int_val);
+    print(float_val);
+    print(bool_val);
+    
+    func process_int(x: int): float {
+        var converted: float := x;
+        var result: float := converted * float_val;
+        print(result);
+        print(int_val);
+        print(float_val);
+        return result;
+    }
+    
+    func process_all(y: int): bool {
+        var float_result: float := process_int(y);
+        print(float_result);
+        var int_result: int := float_result;
+        print(int_result);
+        print(bool_val);
+        
+        if (int_result > int_val) {
+            bool_val := false;
+        }
+        print(bool_val);
+        return bool_val;
+    }
+    
+    var result1: float := process_int(3);
+    print(result1);
+    print(int_val);
+    print(float_val);
+    
+    var result2: bool := process_all(8);
+    print(result2);
+    print(int_val);
+    print(float_val);
+    print(bool_val);
+    
+    return 0;
+}

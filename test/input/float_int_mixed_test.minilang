@@ -1,0 +1,34 @@
+func main(): int {
+    var x: float := 5.5;
+    var y: int := 3;
+    
+    # Test addition: float + int
+    var result1: float := x + y;
+    print(result1);
+    
+    # Test subtraction: int - float
+    var result2: float := y - x;
+    print(result2);
+    
+    # Test multiplication: float * int
+    var result3: float := x * y;
+    print(result3);
+    
+    # Test division: float / int
+    var result4: float := x / y;
+    print(result4);
+    
+    # Test comparison: float < int
+    var result5: bool := x < y;
+    print(result5);
+    
+    # Test comparison: int > float
+    var result6: bool := y > x;
+    print(result6);
+    
+    # Test comparison: float == int (should be false)
+    var result7: bool := x == y;
+    print(result7);
+    
+    return 0;
+}

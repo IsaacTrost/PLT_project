@@ -1,0 +1,25 @@
+# Test: While loop with function call in condition
+# Risk: If function call result isn't evaluated correctly each iteration
+
+var step: int := 1;
+
+func get_value(): int {
+    return step;
+}
+
+func increment_step(): int {
+    step := step + 1;
+    return step;
+}
+
+func main(): int {
+    var iterations: int := 0;
+    while (get_value() < 5) {
+        print(get_value());
+        var new_step: int := increment_step();
+        print(new_step);
+        iterations := iterations + 1;
+    }
+    print(iterations);
+    return iterations;
+}

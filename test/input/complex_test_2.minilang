@@ -1,0 +1,68 @@
+var counter: int := 0;
+var multiplier: int := 3;
+let max_iterations: int := 5;
+
+func factorial(n: int): int {
+    if (n <= 1) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+func process_value(x: int): int {
+    var processed: int := x * multiplier;
+    counter := counter + 1;
+    print(processed);
+    print(counter);
+    
+    if (counter < max_iterations) {
+        var doubled: int := processed * 2;
+        print(doubled);
+        return doubled;
+    } else {
+        return processed;
+    }
+}
+
+func nested_scope_test(base: int): int {
+    var level1: int := base;
+    
+    if (level1 > 0) {
+        var level2: int := level1 * 2;
+        print(level2);
+        print(counter);
+        
+        while (level2 > 0) {
+            var level3: int := level2 - 1;
+            print(level3);
+            print(multiplier);
+            level2 := level3;
+        }
+        
+        return level2 + counter;
+    } else {
+        return level1;
+    }
+}
+
+func main(): int {
+    print(counter);
+    print(multiplier);
+    print(max_iterations);
+    
+    var fact_result: int := factorial(4);
+    print(fact_result);
+    
+    var processed1: int := process_value(10);
+    var processed2: int := process_value(20);
+    print(processed1);
+    print(processed2);
+    
+    var nested_result: int := nested_scope_test(5);
+    print(nested_result);
+    
+    print(counter);
+    return fact_result + processed1 + processed2 + nested_result;
+}
+

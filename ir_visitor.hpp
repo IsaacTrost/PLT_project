@@ -102,11 +102,15 @@ private:
 // Function call instruction
 class CallIRLine : public IRLine {
 public:
-    CallIRLine(const std::string& functionName); //args have to be handled before this, and result is always in the first register
+    CallIRLine(const std::string& functionName, int args_count, int levels_down); //args have to be handled before this, and result is always in the first register
     void print(int indent = 0) const override;
-    std::string getFunctionName() const { return functionName; }
+    std::string getFunctionName() const { return functionName; };
+    int getArgsCount() const { return args_count; };
+    int getLevelsDown() const { return levels_down; };
 private:
     std::string functionName;
+    int args_count;
+    int levels_down;
 };
 
 
@@ -141,7 +145,7 @@ private:
 class IRVisitor : public Visitor {
 public:
     IRVisitor(ScopeManager* scopeManager);
-    ~IRVisitor() = default;
+    ~IRVisitor();
     
     void visit(ASTNode* node) override;
     void visit(ProgramNode* node) override;
@@ -168,17 +172,23 @@ public:
     
     // Get lists of functions and global variables
     const std::vector<std::pair<FunDecNode*, std::vector<IRLine*>>>& getFunctions() const;
+    std::vector<std::pair<FunDecNode*, std::vector<IRLine*>>>& getFunctions();
     const std::vector<std::pair<VarDecNode*, std::vector<IRLine*>>>& getGlobalVariables() const;
+    
+    // Update the scopeManager pointer (needed when ScopeManager is moved)
+    void setScopeManager(ScopeManager* sm) { scopeManager = sm; }
     
 private:
     ScopeManager* scopeManager;
     std::string ir;
     int tempCounter;
     int labelCounter;
-    
     // Lists of functions and global variables
     std::vector<std::pair<FunDecNode*, std::vector<IRLine*>>> functions;
     std::vector<std::pair<VarDecNode*, std::vector<IRLine*>>> globalVariables;
+    
+    // Store temporary Var objects (e.g., for function call arguments) to prevent them from being freed
+    std::vector<Var*> temporaryVars;
     
     int currentFunctionIndex;
     // Track if we're at the program level (for identifying global variables)

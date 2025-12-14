@@ -1,0 +1,39 @@
+func main(): int {
+    var base: int := 5;
+    var multiplier: int := 3;
+    print(base);
+    print(multiplier);
+    
+    func multiply(x: int): int {
+        var result: int := x * multiplier;
+        print(result);
+        print(base);
+        return result;
+    }
+    
+    func add_and_multiply(y: int): int {
+        var sum: int := y + base;
+        print(sum);
+        var product: int := multiply(sum);
+        print(product);
+        print(base);
+        print(multiplier);
+        base := base + 1;
+        return product;
+    }
+    
+    var result1: int := multiply(4);
+    print(result1);
+    print(base);
+    
+    var result2: int := add_and_multiply(10);
+    print(result2);
+    print(base);
+    print(multiplier);
+    
+    var result3: int := multiply(6);
+    print(result3);
+    print(base);
+    
+    return result1 + result2 + result3;
+}

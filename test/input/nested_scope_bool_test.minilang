@@ -1,0 +1,44 @@
+func main(): int {
+    var flag: bool := true;
+    var count: int := 0;
+    print(flag);
+    print(count);
+    
+    func check_flag(x: int): bool {
+        var result: bool := flag;
+        if (x > 5) {
+            result := false;
+        }
+        print(result);
+        print(flag);
+        return result;
+    }
+    
+    func toggle_and_check(y: int): bool {
+        var temp: bool := check_flag(y);
+        print(temp);
+        flag := !flag;
+        print(flag);
+        var temp2: bool := check_flag(y);
+        print(temp2);
+        return temp && temp2;
+    }
+    
+    var result1: bool := check_flag(3);
+    print(result1);
+    print(flag);
+    
+    var result2: bool := check_flag(10);
+    print(result2);
+    print(flag);
+    
+    var result3: bool := toggle_and_check(7);
+    print(result3);
+    print(flag);
+    
+    if (result1 && result3) {
+        return 1;
+    } else {
+        return 0;
+    }
+}

@@ -1,0 +1,47 @@
+func main(): int {
+    var base: float := 2.5;
+    var multiplier: float := 1.5;
+    print(base);
+    print(multiplier);
+    
+    func level1(a: float): float {
+        var l1: float := a * base;
+        print(l1);
+        print(base);
+        
+        func level2(b: float): float {
+            var l2: float := b + multiplier;
+            print(l2);
+            print(base);
+            print(multiplier);
+            
+            func level3(c: float): float {
+                var l3: float := c * base + multiplier;
+                print(l3);
+                print(base);
+                print(multiplier);
+                base := base * 2.0;
+                multiplier := multiplier + 0.5;
+                return l3;
+            }
+            
+            var l3_result: float := level3(l2);
+            print(l3_result);
+            print(base);
+            print(multiplier);
+            return l3_result;
+        }
+        
+        var l2_result: float := level2(l1);
+        print(l2_result);
+        print(base);
+        print(multiplier);
+        return l2_result;
+    }
+    
+    var final: float := level1(3.0);
+    print(final);
+    print(base);
+    print(multiplier);
+    return 0;
+}

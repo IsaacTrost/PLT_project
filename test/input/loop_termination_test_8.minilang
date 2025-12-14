@@ -1,0 +1,23 @@
+# Test: Complex nested function with loop and closure
+# Risk: Closure variable updates might not propagate correctly to loop condition
+
+func main(): int {
+    var limit: int := 3;
+    
+    func inner_func(): int {
+        limit := limit - 1;
+        return limit;
+    }
+    
+    func outer_func(): int {
+        while (limit > 0) {
+            print(limit);
+            var updated: int := inner_func();
+            print(updated);
+        }
+        return limit;
+    }
+    
+    var result: int := outer_func();
+    return result;
+}

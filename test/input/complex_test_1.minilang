@@ -1,0 +1,47 @@
+var global_x: int := 10;
+var global_y: int := 20;
+let global_const: int := 100;
+
+func helper(a: int, b: int): int {
+    var local: int := a + b;
+    print(global_x);
+    print(global_y);
+    print(local);
+    return local * 2;
+}
+
+func outer(n: int): int {
+    var outer_var: int := n * 2;
+    
+    func inner(m: int): int {
+        var inner_var: int := m + global_x;
+        print(inner_var);
+        print(outer_var);
+        print(global_y);
+        return inner_var + outer_var + global_const;
+    }
+    
+    var result: int := inner(outer_var);
+    print(result);
+    return result + helper(global_x, global_y);
+}
+
+func main(): int {
+    var main_local: int := 5;
+    print(global_x);
+    print(global_y);
+    print(global_const);
+    
+    global_x := global_x + 1;
+    global_y := global_y * 2;
+    
+    var computed: int := outer(main_local);
+    print(computed);
+    
+    var helper_result: int := helper(global_x, global_y);
+    print(helper_result);
+    
+    print(main_local);
+    return computed + helper_result;
+}
+

@@ -1,0 +1,19 @@
+# Test: While loop with nested function modifying closure variable
+# Risk: If closure variable access is wrong, loop condition might not see updates
+
+func main(): int {
+    var counter: int := 5;
+    
+    func decrement(): int {
+        counter := counter - 1;
+        return counter;
+    }
+    
+    while (counter > 0) {
+        print(counter);
+        var new_val: int := decrement();
+        print(new_val);
+    }
+    
+    return counter;
+}

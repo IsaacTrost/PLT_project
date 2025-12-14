@@ -1,0 +1,39 @@
+func main(): int {
+    var pi: float := 3.14;
+    var e: float := 2.71;
+    print(pi);
+    print(e);
+    
+    func multiply_pi(x: float): float {
+        var result: float := x * pi;
+        print(result);
+        print(pi);
+        return result;
+    }
+    
+    func add_and_multiply(y: float): float {
+        var sum: float := y + e;
+        print(sum);
+        var product: float := multiply_pi(sum);
+        print(product);
+        print(pi);
+        print(e);
+        pi := pi + 0.1;
+        return product;
+    }
+    
+    var result1: float := multiply_pi(2.0);
+    print(result1);
+    print(pi);
+    
+    var result2: float := add_and_multiply(1.5);
+    print(result2);
+    print(pi);
+    print(e);
+    
+    var result3: float := multiply_pi(3.0);
+    print(result3);
+    print(pi);
+    
+    return 0;
+}

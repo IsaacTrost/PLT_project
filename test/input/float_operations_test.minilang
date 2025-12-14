@@ -1,0 +1,47 @@
+func main(): int {
+    var a: float := 10.5;
+    var b: float := 3.2;
+    var c: float := 7.8;
+    
+    print(a);
+    print(b);
+    print(c);
+    
+    var result1: float := a + b;
+    print(result1);
+    
+    var result2: float := result1 - c;
+    print(result2);
+    
+    var result3: float := a * b;
+    print(result3);
+    
+    var result4: float := result3 / c;
+    print(result4);
+    
+    var result5: float := (a + b) * c;
+    print(result5);
+    
+    var result6: float := a / b + c;
+    print(result6);
+    
+    var result7: float := a * 2.0;
+    print(result7);
+    
+    var result8: float := b / 2.0;
+    print(result8);
+    
+    var result9: float := 5.0 + c;
+    print(result9);
+    
+    var result10: float := 20.0 - a;
+    print(result10);
+    
+    var result11: float := 3.0 * b;
+    print(result11);
+    
+    var result12: float := 15.0 / c;
+    print(result12);
+    
+    return 0;
+}

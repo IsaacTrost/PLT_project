@@ -1,2 +1,19 @@
-func f(): int { return 5; }
-var f: int := 10;
+func foo(): int {
+    var y: int := 1;
+    while(y>=1) {
+        print(y);
+        return 3;
+    }
+    return 2;
+}
+
+func main(): int {
+    print(foo());
+    if(true) {
+        print(false);
+    }
+    while(false){
+        print(true);
+    }
+    return 0;
+}

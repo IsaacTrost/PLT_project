@@ -1,0 +1,30 @@
+func main(): int {
+    var main_var: int := 100;
+    print(main_var);
+    
+    func nested1(x: int): int {
+        var result: int := x + main_var;
+        print(result);
+        print(main_var);
+        return result;
+    }
+    
+    func nested2(y: int): int {
+        var temp: int := nested1(y);
+        print(temp);
+        print(main_var);
+        main_var := main_var + 10;
+        print(main_var);
+        return temp * 2;
+    }
+    
+    var result1: int := nested1(5);
+    print(result1);
+    print(main_var);
+    
+    var result2: int := nested2(20);
+    print(result2);
+    print(main_var);
+    
+    return result1 + result2;
+}

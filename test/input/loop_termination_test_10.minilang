@@ -1,0 +1,19 @@
+# Test: While loop with float comparison
+# Risk: Float comparison might not work correctly, causing infinite loop
+
+func main(): int {
+    var f: float := 5.0;
+    var count: int := 0;
+    
+    while (f > 0.0) {
+        print(count);
+        f := f - 1.0;
+        count := count + 1;
+        if (count > 10) {
+            return -1; // Safety check
+        }
+    }
+    
+    print(count);
+    return count;
+}

@@ -8,6 +8,14 @@ IRVisitor::IRVisitor(ScopeManager* scopeManager)
     : scopeManager(scopeManager), tempCounter(0), labelCounter(0), currentFunctionIndex(-1), isProgramLevel(false) {
 }
 
+IRVisitor::~IRVisitor() {
+    // Clean up temporary Var objects created for function call arguments
+    for(Var* var : temporaryVars) {
+        delete var;
+    }
+    temporaryVars.clear();
+}
+
 std::string IRVisitor::getIR() const {
     std::string result = ir;  // Start with function labels from emit()
     
@@ -41,6 +49,10 @@ std::string IRVisitor::getIR() const {
 }
 
 const std::vector<std::pair<FunDecNode*, std::vector<IRLine*>>>& IRVisitor::getFunctions() const {
+    return functions;
+}
+
+std::vector<std::pair<FunDecNode*, std::vector<IRLine*>>>& IRVisitor::getFunctions() {
     return functions;
 }
 
@@ -111,7 +123,6 @@ void IRVisitor::addIRLine(IRLine* line) {
         globalVariables.back().second.push_back(line);
         return;
     }
-    // INSERT_YOUR_CODE
     throw std::runtime_error("IRVisitor::addIRLine called with no valid current function or global variable scope");
     // If neither, we might want to store it somewhere else or handle error
 }
@@ -143,29 +154,24 @@ void IRVisitor::visit(ProgramNode* node) {
 }
 
 void IRVisitor::visit(ParamNode* node) {
-    // TODO: Generate IR for parameter
     (void)node;
 }
 
 void IRVisitor::visit(FunDecNode* node) {
-    // Use label counter to ensure function label uniqueness
-    // Store the counter value for this function, but display just the name
-    std::string functionLabel = *node->name;
-    // Use labelCounter internally for uniqueness, but don't append to display name
-    int functionLabelId = labelCounter++;
+    // function is already assured to be unique by scope manager, so we can just get the name.
+    std::string functionLabel = (dynamic_cast<Function*>(scopeManager->getVar(node).first))->function_real_name;
     
     functions.push_back(std::make_pair(node, std::vector<IRLine*>()));
     int last_function_index = currentFunctionIndex;
     currentFunctionIndex = functions.size() - 1;
     
-    // Set isProgramLevel to false BEFORE adding function label so it goes to function scope
     bool wasProgramLevel = isProgramLevel;
-    isProgramLevel = false;  // Inside function, not at program level
+    isProgramLevel = false;  
     
     // Create and add function label IR line (marked as function)
     // The label field will store the unique identifier if needed
     LabelIRLine* labelLine = new LabelIRLine(functionLabel, true);
-    labelLine->label = functionLabel + "_" + std::to_string(functionLabelId);  // Store unique label
+    labelLine->label = functionLabel;  // Store unique label
     addIRLine(labelLine);
     
     // Visit parameters
@@ -177,29 +183,28 @@ void IRVisitor::visit(FunDecNode* node) {
     for(auto& code : *node->code) {
         code->accept(this);
     }
+    // Emit function end
+    LabelIRLine* endLabelLine = new LabelIRLine(functionLabel + "_end", true);
+    addIRLine(endLabelLine);
     
     isProgramLevel = wasProgramLevel;
     currentFunctionIndex = last_function_index;
-    // TODO: Emit function end
+
+    
 }
 
 void IRVisitor::visit(VarDecNode* node) {
     // Get the variable first to ensure it exists
     std::pair<Var*, int> varInfo = scopeManager->getVar(node);
     Var* var = varInfo.first;
-    node->print(0);
+    // node->print(0);
     if (!var) {
         throw std::runtime_error("IRVisitor::visit(VarDecNode*) called with variable not found in scope");
     }
     
-    // If at program level, add to global variables list FIRST
-    // This ensures globalVariables is not empty when we evaluate expressions
     if (isProgramLevel) {
         int last_function_index = currentFunctionIndex;
-        currentFunctionIndex = -1;  // Use -1 to indicate global scope
-        
-        // Push to globalVariables BEFORE evaluating expression
-        // This ensures addIRLine can find the global variable entry
+        currentFunctionIndex = -1;  
         globalVariables.push_back(std::make_pair(node, std::vector<IRLine*>()));
         
         // Now evaluate the expression (this may create IR lines that go to globals)
@@ -351,23 +356,27 @@ Register IRVisitor::evaluateBinary(BinaryExprNode* node) {
     // For comparison operators (==, !=, <, >, <=, >=), result is always bool
     std::string op = *node->op;
     DataType resultType;
+    bool isFloatOperation = false;
     if (op == "==" || op == "!=" || op == "<" || op == ">" || op == "<=" || op == ">=") {
         resultType = DataType::BOOL;
+        // For comparisons, check if either operand is float (makes it a float comparison)
+        isFloatOperation = (leftResult.type == DataType::FLOAT || rightResult.type == DataType::FLOAT);
     } else {
         resultType = (leftResult.type == DataType::FLOAT || rightResult.type == DataType::FLOAT) 
                      ? DataType::FLOAT : DataType::INT;
+        isFloatOperation = (resultType == DataType::FLOAT);
     }
     
-    // Convert int operands to float if result is float
-    if (resultType == DataType::FLOAT) {
-        // Convert left operand if it's int
+    // For float operations (arithmetic or comparison), ensure operands are float type
+    if (isFloatOperation) {
+        // Convert left operand to float if it's int
         if (leftResult.type == DataType::INT) {
             Register floatLeft = newRegister(DataType::FLOAT);
             CvtIntToFloatIRLine* cvtLeft = new CvtIntToFloatIRLine(floatLeft, leftResult);
             addIRLine(cvtLeft);
             leftResult = floatLeft;
         }
-        // Convert right operand if it's int
+        // Convert right operand to float if it's int
         if (rightResult.type == DataType::INT) {
             Register floatRight = newRegister(DataType::FLOAT);
             CvtIntToFloatIRLine* cvtRight = new CvtIntToFloatIRLine(floatRight, rightResult);
@@ -432,8 +441,8 @@ void IRVisitor::visit(FunctionCallExprNode* node) {
 
 Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     // Evaluate all arguments first
-    std::cout << "Evaluating function call: " << *node->name << std::endl;
-    node->print(0);
+    // std::cout << "Evaluating function call: " << *node->name << std::endl;
+    // node->print(0);
     
     // Get function info first to know expected argument types
     std::pair<Var*, int> varInfo = scopeManager->getVar(node);
@@ -446,11 +455,13 @@ Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
     std::vector<Register> argRegs;
     for (size_t i = 0; i < node->args->size(); ++i) {
         Register argReg = evaluateExpr((*node->args)[i]);
-        
+        // std::cout << "Argument " << i << " type: " << argReg.type << std::endl;
+        // std::cout << "Function argument type: " << func->args_types[i] << std::endl;
         // Check if conversion is needed: function expects float but argument is int
         if (i < func->args_types.size() && 
             func->args_types[i] == DataType::FLOAT && 
             argReg.type == DataType::INT) {
+            // std::cout << "Converting int to float for argument " << i << std::endl;
             // Convert int to float
             Register floatReg = newRegister(DataType::FLOAT);
             CvtIntToFloatIRLine* cvtLine = new CvtIntToFloatIRLine(floatReg, argReg);
@@ -459,20 +470,31 @@ Register IRVisitor::evaluateFunctionCall(FunctionCallExprNode* node) {
         }
         
         argRegs.push_back(argReg);
-        // TODO: Move arguments to appropriate registers/stack positions before call
+        // Create name string explicitly to ensure it's stable (not a temporary)
+        std::string argName = "arg" + std::to_string(node->args->size() - i - 1);
+        Var* argVar = new Var(argName, func->args_types[i], Var_type::VAR, 0, -1);
+        temporaryVars.push_back(argVar);  // Store to prevent it from being freed
+        StoreIrLineMem* storeArgLine = new StoreIrLineMem(argVar, argReg, -1);
+        addIRLine(storeArgLine);
     }
+
     
     // Create result register
     Register result = newRegister(func->typey);
     
     // Create call instruction
-    CallIRLine* callLine = new CallIRLine(*node->name);
+    CallIRLine* callLine = new CallIRLine(dynamic_cast<Function*>(scopeManager->getVar(node).first)->function_real_name, argRegs.size(), scopeManager->getVar(node).second);
     addIRLine(callLine);
     
     // According to calling convention, result is in first register (v0)
     // Move the return value from v0 to our result register
     Register returnReg;
-    returnReg.name = "v0";
+    if(func->typey == DataType::FLOAT) {
+        returnReg.name = "f0";
+    }
+    else {
+        returnReg.name = "v0";
+    }
     returnReg.type = func->typey;
     returnReg.is_immediate = false;
     LoadIRLine* loadReturnLine = new LoadIRLine(result, returnReg);
@@ -535,6 +557,7 @@ void IRVisitor::visit(IfStmtNode* node) {
         JIRLine* jumpLine = new JIRLine(endLabel);
         addIRLine(jumpLine);
         // Emit else label
+        // std::cout << "Else label: " << elseLabel << std::endl;
         LabelIRLine* elseLabelLine = new LabelIRLine(elseLabel);
         addIRLine(elseLabelLine);
         for(auto& code : *node->else_block) {
@@ -542,6 +565,7 @@ void IRVisitor::visit(IfStmtNode* node) {
         }
     }
     
+    // std::cout << "End label: " << endLabel << std::endl;
     // Emit end label
     LabelIRLine* endLabelLine = new LabelIRLine(endLabel);
     addIRLine(endLabelLine);
@@ -583,22 +607,51 @@ void IRVisitor::visit(ReturnStmtNode* node) {
     // Evaluate expression
     Register exprResult = evaluateExpr(node->expr);
     
-    // According to calling convention, return value must be in first register (v0)
+    // Get the function's return type
+    DataType functionReturnType = DataType::INT; // Default
+    if (currentFunctionIndex >= 0 && currentFunctionIndex < static_cast<int>(functions.size())) {
+        FunDecNode* currentFunc = functions[currentFunctionIndex].first;
+        functionReturnType = currentFunc->type;
+    }
+    
+    // Check if conversion is needed: function returns float but expression is int
+    Register finalResult = exprResult;
+    if (functionReturnType == DataType::FLOAT && exprResult.type == DataType::INT) {
+        // Convert int to float
+        Register floatReg = newRegister(DataType::FLOAT);
+        CvtIntToFloatIRLine* cvtLine = new CvtIntToFloatIRLine(floatReg, exprResult);
+        addIRLine(cvtLine);
+        finalResult = floatReg;
+    }
+    
     // If the result is an immediate, load it into a register first
-    Register storeReg = exprResult;
-    if (exprResult.is_immediate) {
-        storeReg = newRegister(exprResult.type);
-        LoadIRLine* loadLine = new LoadIRLine(storeReg, exprResult);
+    Register storeReg = finalResult;
+    if (finalResult.is_immediate) {
+        storeReg = newRegister(finalResult.type);
+        LoadIRLine* loadLine = new LoadIRLine(storeReg, finalResult);
         addIRLine(loadLine);
     }
     
-    // Move the result to v0 (the return register)
+    // Move the result to the return register (v0 for int/bool, f0 for float)
     Register returnReg;
-    returnReg.name = "v0";
-    returnReg.type = exprResult.type;
+    if(functionReturnType == DataType::FLOAT) {
+        returnReg.name = "f0";
+    }
+    else {
+        returnReg.name = "v0";
+    }
+    returnReg.type = functionReturnType;
     returnReg.is_immediate = false;
     LoadIRLine* loadReturnLine = new LoadIRLine(returnReg, storeReg);
     addIRLine(loadReturnLine);
+    // After moving return value, jump to function end label
+    // Find current function label (use functionRealName + "_end")
+    if (currentFunctionIndex >= 0 && currentFunctionIndex < static_cast<int>(functions.size())) {
+        FunDecNode* currentFunc = functions[currentFunctionIndex].first;
+        std::string functionLabel = (dynamic_cast<Function*>(scopeManager->getVar(currentFunc).first))->function_real_name;
+        JIRLine* jumpEnd = new JIRLine(functionLabel + "_end");
+        addIRLine(jumpEnd);
+    }
 }
 
 void IRVisitor::visit(StatementNode* node) {
@@ -703,8 +756,8 @@ void JIRLine::print(int indent) const {
 }
 
 // CallIRLine implementations
-CallIRLine::CallIRLine(const std::string& functionName) 
-    : functionName(functionName) {
+CallIRLine::CallIRLine(const std::string& functionName, int args_count, int levels_down) 
+    : functionName(functionName), args_count(args_count), levels_down(levels_down) {
     instruction = "call";
 }
 

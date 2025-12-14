@@ -1,0 +1,150 @@
+# Comprehensive float test covering all functionality
+
+# Function that takes float and returns float
+func addOne(x: float): float {
+    return x + 1.0;
+}
+
+# Function that takes int and float, returns float
+func multiply(a: int, b: float): float {
+    return a * b;
+}
+
+# Function that takes two floats and returns float
+func divideFloats(a: float, b: float): float {
+    return a / b;
+}
+
+# Function that compares floats and returns bool
+func isGreater(a: float, b: float): bool {
+    return a > b;
+}
+
+func main(): int {
+    # Basic float variables
+    var f1: float := 10.5;
+    var f2: float := 3.2;
+    var i1: int := 4;
+    
+    # Test 1: Basic float arithmetic
+    var result1: float := f1 + f2;
+    print(result1);  # 13.7
+    
+    var result2: float := f1 - f2;
+    print(result2);  # 7.3
+    
+    var result3: float := f1 * f2;
+    print(result3);  # 33.6
+    
+    var result4: float := f1 / f2;
+    print(result4);  # 3.28125
+    
+    # Test 2: Float with int operations
+    var result5: float := f1 + i1;
+    print(result5);  # 14.5
+    
+    var result6: float := i1 - f2;
+    print(result6);  # 0.8
+    
+    var result7: float := f1 * i1;
+    print(result7);  # 42.0
+    
+    var result8: float := f1 / i1;
+    print(result8);  # 2.625
+    
+    # Test 3: Float comparisons
+    var result9: bool := f1 > f2;
+    print(result9);  # 1 (true)
+    
+    var result10: bool := f2 < f1;
+    print(result10);  # 1 (true)
+    
+    var result11: bool := f1 == f2;
+    print(result11);  # 0 (false)
+    
+    var result12: bool := f1 != f2;
+    print(result12);  # 1 (true)
+    
+    var result13: bool := f1 >= f2;
+    print(result13);  # 1 (true)
+    
+    var result14: bool := f2 <= f1;
+    print(result14);  # 1 (true)
+    
+    # Test 4: Float with int comparisons
+    var result15: bool := f1 > i1;
+    print(result15);  # 1 (true, 10.5 > 4)
+    
+    var result16: bool := i1 < f2;
+    print(result16);  # 0 (false, 4 < 3.2 is false)
+    
+    # Test 5: Function calls with floats
+    var result17: float := addOne(f1);
+    print(result17);  # 11.5
+    
+    var result18: float := multiply(i1, f2);
+    print(result18);  # 12.8
+    
+    var result19: float := divideFloats(f1, f2);
+    print(result19);  # 3.28125
+    
+    var result20: bool := isGreater(f1, f2);
+    print(result20);  # 1 (true)
+    
+    # Test 6: Complex expressions with floats
+    var result21: float := (f1 + f2) * i1;
+    print(result21);  # 54.8 (13.7 * 4)
+    
+    var result22: float := f1 * f2 + i1;
+    print(result22);  # 37.6 (33.6 + 4)
+    
+    var result23: float := f1 / f2 - i1;
+    print(result23);  # -0.71875 (3.28125 - 4)
+    
+    var result24: float := (f1 + i1) / f2;
+    print(result24);  # 4.53125 (14.5 / 3.2)
+    
+    # Test 7: Nested function calls with floats
+    var result25: float := addOne(multiply(i1, f2));
+    print(result25);  # 13.8 (addOne(12.8))
+    
+    var result26: float := divideFloats(addOne(f1), f2);
+    print(result26);  # 3.59375 (11.5 / 3.2)
+    
+    # Test 8: Float literals in expressions
+    var result27: float := 5.5 + 2.3;
+    print(result27);  # 7.8
+    
+    var result28: float := 10.0 / 2.5;
+    print(result28);  # 4.0
+    
+    var result29: float := 3.0 * f1;
+    print(result29);  # 31.5
+    
+    # Test 9: Unary operations (if supported)
+    var result30: float := -f1;
+    print(result30);  # -10.5
+    
+    # Test 10: Assignment and reassignment
+    var temp: float := f1;
+    temp := temp + f2;
+    print(temp);  # 13.7
+    
+    temp := temp * 2.0;
+    print(temp);  # 27.4
+    
+    # Test 11: Float in conditional
+    if(f1 > f2) {
+        var result31: float := f1 - f2;
+        print(result31);  # 7.3
+    }
+    
+    # Test 12: Float in loop
+    var counter: float := 1.0;
+    while(counter < 5.0) {
+        print(counter);  # 1.0, 2.0, 3.0, 4.0
+        counter := counter + 1.0;
+    }
+    
+    return 0;
+}

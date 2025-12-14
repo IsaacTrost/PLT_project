@@ -1,0 +1,18 @@
+# Test: While loop with global variable modification
+# Risk: Global variable access in loop condition might be wrong
+
+var global_counter: int := 4;
+
+func decrement_global(): int {
+    global_counter := global_counter - 1;
+    return global_counter;
+}
+
+func main(): int {
+    while (global_counter > 0) {
+        print(global_counter);
+        var result: int := decrement_global();
+        print(result);
+    }
+    return global_counter;
+}

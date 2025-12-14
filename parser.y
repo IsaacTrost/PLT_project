@@ -231,6 +231,9 @@ expr
     | function_call_expr {
         $$ = $1;
     }
+    | LPAREN_DELIMITER expr RPAREN_DELIMITER {
+        $$ = $2;  // Just return the inner expression, parentheses are for precedence
+    } 
     ;
 literal
     : FLOAT_LITERAL {

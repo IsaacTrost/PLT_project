@@ -1,0 +1,17 @@
+# Test: Deep recursion that should terminate
+# Risk: Stack management or recursion depth handling might be wrong
+
+func deep_recurse(n: int, depth: int): int {
+    print(depth);
+    if (depth >= 5) {
+        return n;
+    } else {
+        return deep_recurse(n + 1, depth + 1);
+    }
+}
+
+func main(): int {
+    var result: int := deep_recurse(0, 0);
+    print(result);
+    return result;
+}

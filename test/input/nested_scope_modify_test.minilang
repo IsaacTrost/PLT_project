@@ -1,0 +1,33 @@
+func main(): int {
+    var counter: int := 0;
+    print(counter);
+    
+    func increment(): int {
+        counter := counter + 1;
+        print(counter);
+        return counter;
+    }
+    
+    func double_increment(): int {
+        var first: int := increment();
+        print(first);
+        var second: int := increment();
+        print(second);
+        print(counter);
+        return first + second;
+    }
+    
+    var result1: int := increment();
+    print(result1);
+    print(counter);
+    
+    var result2: int := double_increment();
+    print(result2);
+    print(counter);
+    
+    var result3: int := increment();
+    print(result3);
+    print(counter);
+    
+    return result1 + result2 + result3;
+}

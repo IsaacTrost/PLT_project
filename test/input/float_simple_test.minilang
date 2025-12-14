@@ -1,0 +1,58 @@
+# Simple float test to isolate issues
+
+func addOne(x: float): float {
+    return x + 1.0;
+}
+
+func multiply(a: float, b: float): float {
+    print(a);
+    print(b); 
+    return a*b;
+}
+
+func divideFloats(a: float, b: float): float {
+    return a / b;
+}
+
+func main(): int {
+    var f1: float := 10.5;
+    var f2: float := 3.2;
+    var i1: int := 4;
+    
+    # Test 1: Simple function call - float param, float return
+    var result1: float := addOne(f1);
+    print(result1);  # Should be 11.5
+    
+    # Test 2: Function call - int and float params, float return
+    var result2: float := multiply(4, 3);
+    print(0);
+    print(result2);  # Should be 12.8
+    print(f1);
+    print(i1*f2);
+    
+    #print(f1);
+    #print(f2);
+    #print(i1);
+    # Test 3: Function call - two float params, float return
+    var result3: float := divideFloats(f1, f2);
+    print(result3);  # Should be 3.28125
+    
+    # Test 4: Simple expression with parentheses
+    var result4: float := (f1 + f2) * i1;
+    print(result4);  # Should be 54.8
+    
+    # Test 5: Expression without parentheses
+    var result5: float := f1 * f2 + i1;
+    print(result5);  # Should be 37.6
+    f2 := 1.0;
+    # Test 6: Float literal division
+    var result6: float := 2.5 / 1.0;
+    print(f1/f2);
+    print(result6);  # Should be 4.0
+    
+    # Test 7: Comparison with int
+    var result7: bool := i1 < f2;
+    print(result7);  # Should be 0 (4 < 3.2 is false)
+    
+    return 0;
+}

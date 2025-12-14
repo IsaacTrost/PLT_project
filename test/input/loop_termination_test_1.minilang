@@ -1,0 +1,12 @@
+# Test: Simple while loop that should terminate
+# Risk: If loop variable isn't updated correctly, could loop forever
+
+func main(): int {
+    var count: int := 10;
+    while (count > 0) {
+        print(count);
+        count := count - 1;
+    }
+    print(0);
+    return count;
+}
